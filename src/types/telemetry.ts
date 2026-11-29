@@ -2,7 +2,7 @@ export type FatigueStatus = 'NORMAL' | 'WASPADA' | 'KRITIS' | 'DATA_TIDAK_VALID'
 
 export type HapticMode = 'MATI' | 'GETAR_LEMBUT' | 'GETAR_KUAT';
 
-export type ViewTab = 'live' | 'history' | 'alarms' | 'connection';
+export type ViewTab = 'live' | 'trends' | 'history' | 'alarms' | 'connection';
 
 export type OperatingMode = 'live' | 'simulation';
 

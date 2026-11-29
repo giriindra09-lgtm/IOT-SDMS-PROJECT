@@ -9,6 +9,7 @@ import {
   NavHistoryIcon,
   NavLinkIcon,
   NavPulseIcon,
+  NavTrendIcon,
   ThemeIcon,
 } from './Icons';
 
@@ -24,8 +25,9 @@ interface TopBarProps {
 }
 
 const NAV_ITEMS: { id: ViewTab; label: string; shortLabel: string }[] = [
-  { id: 'live', label: 'Pemantauan Langsung', shortLabel: 'Langsung' },
-  { id: 'history', label: 'Riwayat & Sinyal', shortLabel: 'Riwayat' },
+  { id: 'live', label: 'Pemantauan', shortLabel: 'Pantau' },
+  { id: 'trends', label: 'Grafik & Tren', shortLabel: 'Grafik' },
+  { id: 'history', label: 'Riwayat', shortLabel: 'Riwayat' },
   { id: 'alarms', label: 'Log Alarm', shortLabel: 'Alarm' },
   { id: 'connection', label: 'Koneksi', shortLabel: 'Koneksi' },
 ];
@@ -34,6 +36,8 @@ function renderNavIcon(tab: ViewTab) {
   switch (tab) {
     case 'live':
       return <NavPulseIcon size={17} />;
+    case 'trends':
+      return <NavTrendIcon size={17} />;
     case 'history':
       return <NavHistoryIcon size={17} />;
     case 'alarms':

@@ -49,6 +49,8 @@ export function HistoryView({
   const [mysqlRecords, setMysqlRecords] = useState<TelemetryPacket[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 6;
 
   useEffect(() => {
     if (!vehicleFilter && availableIds.length > 0) {
@@ -85,6 +87,14 @@ export function HistoryView({
 
   const displayedRecords =
     source === 'mysql' ? [...mysqlRecords].reverse() : [...sessionRecords].reverse();
+
+  const totalPages = Math.max(1, Math.ceil(displayedRecords.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedRecords = displayedRecords.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  useEffect(() => {
+    setPage(1);
+  }, [vehicleFilter, source]);
 
   const handleDownloadCsv = () => {
     if (displayedRecords.length === 0) return;
@@ -140,8 +150,8 @@ export function HistoryView({
   };
 
   return (
-    <section aria-labelledby="history-heading" className="focus-stack">
-      <div className="panel">
+    <section aria-labelledby="history-heading" className="page-screen-fill">
+      <div className="panel compact-panel">
         <div className="panel-header">
           <div>
             <h1 id="history-heading" className="page-h1">
@@ -254,53 +264,84 @@ export function HistoryView({
       )}
 
       {!loading && !errorMsg && displayedRecords.length > 0 && (
-        <div className="panel">
-          <table className="history-table">
-            <thead>
-              <tr>
-                <th>Waktu</th>
-                <th>Unit</th>
-                <th>Status</th>
-                <th>IK</th>
-                <th>SpO2</th>
-                <th>HR</th>
-                <th>RMSSD</th>
-                <th>SQI</th>
-                <th>Haptik</th>
-              </tr>
-            </thead>
-            <tbody>
-              {displayedRecords.slice(0, 80).map((row, idx) => (
-                <tr key={`${row.vehicleId}-${row.timestamp}-${idx}`}>
-                  <td data-label="Waktu" className="mono">
-                    {formatTimestamp(row.timestamp)}
-                  </td>
-                  <td data-label="Unit" className="mono">
-                    {row.vehicleId}
-                  </td>
-                  <td data-label="Status">
-                    <StatusBadge status={row.status} />
-                  </td>
-                  <td data-label="IK" className="mono">
-                    {row.fatigueIndex.toFixed(2)}
-                  </td>
-                  <td data-label="SpO2" className="mono">
-                    {row.spo2Pct !== null ? `${row.spo2Pct.toFixed(1)}%` : '--'}
-                  </td>
-                  <td data-label="HR" className="mono">
-                    {row.hrBpm !== null ? `${row.hrBpm.toFixed(1)}` : '--'}
-                  </td>
-                  <td data-label="RMSSD" className="mono">
-                    {row.rmssdMs !== null ? `${row.rmssdMs.toFixed(1)} ms` : '--'}
-                  </td>
-                  <td data-label="SQI" className="mono">
-                    {row.sqiPct}%
-                  </td>
-                  <td data-label="Haptik">{row.hapticMode}</td>
+        <div className="panel table-screen-panel">
+          <div className="table-scroll-body">
+            <table className="history-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Unit</th>
+                  <th>Status</th>
+                  <th>IK</th>
+                  <th>SpO2</th>
+                  <th>HR</th>
+                  <th>RMSSD</th>
+                  <th>SQI</th>
+                  <th>Haptik</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {pagedRecords.map((row, idx) => (
+                  <tr key={`${row.vehicleId}-${row.timestamp}-${idx}`}>
+                    <td data-label="Waktu" className="mono">
+                      {formatTimestamp(row.timestamp)}
+                    </td>
+                    <td data-label="Unit" className="mono">
+                      {row.vehicleId}
+                    </td>
+                    <td data-label="Status">
+                      <StatusBadge status={row.status} />
+                    </td>
+                    <td data-label="IK" className="mono">
+                      {row.fatigueIndex.toFixed(2)}
+                    </td>
+                    <td data-label="SpO2" className="mono">
+                      {row.spo2Pct !== null ? `${row.spo2Pct.toFixed(1)}%` : '--'}
+                    </td>
+                    <td data-label="HR" className="mono">
+                      {row.hrBpm !== null ? `${row.hrBpm.toFixed(1)}` : '--'}
+                    </td>
+                    <td data-label="RMSSD" className="mono">
+                      {row.rmssdMs !== null ? `${row.rmssdMs.toFixed(1)} ms` : '--'}
+                    </td>
+                    <td data-label="SQI" className="mono">
+                      {row.sqiPct}%
+                    </td>
+                    <td data-label="Haptik">{row.hapticMode}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="pagination-bar">
+            <span className="muted-text mono">
+              Menampilkan {(safePage - 1) * PAGE_SIZE + 1}-
+              {Math.min(safePage * PAGE_SIZE, displayedRecords.length)} dari{' '}
+              {displayedRecords.length} data
+            </span>
+            <div className="pagination-actions">
+              <button
+                type="button"
+                className="btn btn-compact"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Sebelumnya
+              </button>
+              <span className="mono muted-text">
+                Hal {safePage} / {totalPages}
+              </span>
+              <button
+                type="button"
+                className="btn btn-compact"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              >
+                Berikutnya
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </section>

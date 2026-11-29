@@ -65,6 +65,9 @@ export function ConnectionView({
   const [healthResult, setHealthResult] = useState<ApiHealthResponse | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
   const [copiedContract, setCopiedContract] = useState(false);
+  const [subTab, setSubTab] = useState<'config' | 'logs'>('config');
+  const [logPage, setLogPage] = useState(1);
+  const LOG_PAGE_SIZE = 6;
 
   const handleSubmitMqtt = (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,19 +115,50 @@ export function ConnectionView({
     }
   };
 
+  const totalLogPages = Math.max(1, Math.ceil(rawLogs.length / LOG_PAGE_SIZE));
+  const safeLogPage = Math.min(logPage, totalLogPages);
+  const pagedLogs = rawLogs.slice((safeLogPage - 1) * LOG_PAGE_SIZE, safeLogPage * LOG_PAGE_SIZE);
+
   return (
-    <section aria-labelledby="connection-heading" className="focus-stack">
-      <div className="panel">
-        <h1 id="connection-heading" className="page-h1">
-          Koneksi Broker EMQX Cloud dan API cPanel
-        </h1>
-        <p className="muted-text" style={{ margin: '0.25rem 0 0' }}>
-          Hubungkan frontend ke EMQX Cloud melalui WebSocket Secure (WSS) dan verifikasi endpoint
-          PHP + MySQL di server cPanel.
-        </p>
+    <section aria-labelledby="connection-heading" className="page-screen-fill">
+      <div className="panel compact-panel">
+        <div className="compact-toolbar">
+          <div>
+            <h1 id="connection-heading" className="page-h1">
+              Koneksi Broker EMQX Cloud dan API cPanel
+            </h1>
+            <p className="muted-text" style={{ margin: '0.2rem 0 0' }}>
+              Hubungkan frontend ke EMQX Cloud (WSS) dan verifikasi endpoint PHP + MySQL cPanel.
+            </p>
+          </div>
+
+          <div className="subtab-row" role="tablist" aria-label="Halaman koneksi">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={subTab === 'config'}
+              className="filter-btn"
+              aria-pressed={subTab === 'config'}
+              onClick={() => setSubTab('config')}
+            >
+              Konfigurasi Broker &amp; API
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={subTab === 'logs'}
+              className="filter-btn"
+              aria-pressed={subTab === 'logs'}
+              onClick={() => setSubTab('logs')}
+            >
+              Log Paket &amp; Kontrak ({rawLogs.length})
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div className="telemetry-pair">
+      {subTab === 'config' && (
+        <div className="telemetry-pair screen-fill-pair">
         <section className="panel" aria-labelledby="mqtt-form-heading">
           <div className="panel-header">
             <h2 id="mqtt-form-heading" className="panel-title">
@@ -274,81 +308,117 @@ export function ConnectionView({
           </div>
         </section>
       </div>
+      )}
 
-      <section className="panel" aria-labelledby="inspector-heading">
-        <div className="panel-header">
-          <h2 id="inspector-heading" className="panel-title">
-            Inspektor Paket MQTT Masuk ({rawLogs.length})
-          </h2>
-          <button
-            type="button"
-            className="btn btn-compact"
-            disabled={rawLogs.length === 0}
-            onClick={onClearLogs}
-          >
-            Bersihkan Log
-          </button>
+      {subTab === 'logs' && (
+        <div className="telemetry-pair screen-fill-pair">
+          <section className="panel table-screen-panel" aria-labelledby="inspector-heading">
+            <div className="panel-header">
+              <h2 id="inspector-heading" className="panel-title">
+                Inspektor Paket MQTT Masuk ({rawLogs.length})
+              </h2>
+              <button
+                type="button"
+                className="btn btn-compact"
+                disabled={rawLogs.length === 0}
+                onClick={onClearLogs}
+              >
+                Bersihkan Log
+              </button>
+            </div>
+
+            {rawLogs.length === 0 ? (
+              <div className="state-box" style={{ padding: '1rem' }}>
+                <p className="muted-text" style={{ margin: 0 }}>
+                  Belum ada pesan masuk dari topik{' '}
+                  <span className="mono">{topicPrefix || 'sdms'}/+/telemetry</span> atau{' '}
+                  <span className="mono">{topicPrefix || 'sdms'}/+/alarm</span>.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="table-scroll-body">
+                  <table className="history-table">
+                    <thead>
+                      <tr>
+                        <th>Waktu</th>
+                        <th>Topik</th>
+                        <th>QoS</th>
+                        <th>Validasi</th>
+                        <th>Cuplikan Payload</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pagedLogs.map((entry) => (
+                        <tr key={entry.id}>
+                          <td data-label="Waktu" className="mono">
+                            {new Date(entry.receivedAt).toLocaleTimeString('id-ID')}
+                          </td>
+                          <td data-label="Topik" className="mono">
+                            {entry.topic}
+                          </td>
+                          <td data-label="QoS" className="mono">
+                            QoS {entry.qos}
+                          </td>
+                          <td data-label="Validasi">{entry.valid ? 'Valid' : 'Format Ditolak'}</td>
+                          <td data-label="Cuplikan Payload" className="mono">
+                            {entry.payloadPreview}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="pagination-bar">
+                  <span className="muted-text mono">
+                    Hal {safeLogPage} / {totalLogPages}
+                  </span>
+                  <div className="pagination-actions">
+                    <button
+                      type="button"
+                      className="btn btn-compact"
+                      disabled={safeLogPage <= 1}
+                      onClick={() => setLogPage((p) => Math.max(1, p - 1))}
+                    >
+                      Sebelumnya
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-compact"
+                      disabled={safeLogPage >= totalLogPages}
+                      onClick={() => setLogPage((p) => Math.min(totalLogPages, p + 1))}
+                    >
+                      Berikutnya
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
+
+          <section className="panel table-screen-panel" aria-labelledby="contract-heading">
+            <div className="panel-header">
+              <div>
+                <h2 id="contract-heading" className="panel-title">
+                  Kontrak Payload JSON Gateway
+                </h2>
+                <p className="muted-text" style={{ margin: '0.2rem 0 0' }}>
+                  Publish ke <span className="mono">sdms/{'{vehicle_id}'}/telemetry</span> (QoS 0)
+                  dan <span className="mono">sdms/{'{vehicle_id}'}/alarm</span> (QoS 1).
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-compact"
+                onClick={() => void handleCopyContract()}
+              >
+                {copiedContract ? 'Tersalin' : 'Salin Kontrak JSON'}
+              </button>
+            </div>
+            <pre className="code-block code-block-fill">{PAYLOAD_CONTRACT_SAMPLE}</pre>
+          </section>
         </div>
-
-        {rawLogs.length === 0 ? (
-          <div className="state-box" style={{ padding: '1rem' }}>
-            <p className="muted-text" style={{ margin: 0 }}>
-              Belum ada pesan masuk dari topik{' '}
-              <span className="mono">{topicPrefix || 'sdms'}/+/telemetry</span> atau{' '}
-              <span className="mono">{topicPrefix || 'sdms'}/+/alarm</span>.
-            </p>
-          </div>
-        ) : (
-          <table className="history-table">
-            <thead>
-              <tr>
-                <th>Waktu</th>
-                <th>Topik</th>
-                <th>QoS</th>
-                <th>Validasi</th>
-                <th>Cuplikan Payload</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rawLogs.map((entry) => (
-                <tr key={entry.id}>
-                  <td data-label="Waktu" className="mono">
-                    {new Date(entry.receivedAt).toLocaleTimeString('id-ID')}
-                  </td>
-                  <td data-label="Topik" className="mono">
-                    {entry.topic}
-                  </td>
-                  <td data-label="QoS" className="mono">
-                    QoS {entry.qos}
-                  </td>
-                  <td data-label="Validasi">{entry.valid ? 'Valid' : 'Format Ditolak'}</td>
-                  <td data-label="Cuplikan Payload" className="mono">
-                    {entry.payloadPreview}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
-
-      <section className="panel" aria-labelledby="contract-heading">
-        <div className="panel-header">
-          <div>
-            <h2 id="contract-heading" className="panel-title">
-              Kontrak Payload JSON Gateway (ESP32-WROOM + A7672S)
-            </h2>
-            <p className="muted-text" style={{ margin: '0.2rem 0 0' }}>
-              Publish ke <span className="mono">sdms/{'{vehicle_id}'}/telemetry</span> (QoS 0) dan{' '}
-              <span className="mono">sdms/{'{vehicle_id}'}/alarm</span> (QoS 1).
-            </p>
-          </div>
-          <button type="button" className="btn btn-compact" onClick={() => void handleCopyContract()}>
-            {copiedContract ? 'Tersalin' : 'Salin Kontrak JSON'}
-          </button>
-        </div>
-        <pre className="code-block">{PAYLOAD_CONTRACT_SAMPLE}</pre>
-      </section>
+      )}
     </section>
   );
 }

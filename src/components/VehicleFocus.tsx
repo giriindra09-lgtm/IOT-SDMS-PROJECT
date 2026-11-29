@@ -2,7 +2,6 @@ import type { OperatingMode, TelemetryPacket } from '../types/telemetry';
 import type { SimulationTargetState } from '../services/simulator';
 import { FleetMap } from './FleetMap';
 import { formatHapticLabel, StatusBadge } from './StatusBadge';
-import { TelemetryChart } from './TelemetryChart';
 
 interface VehicleFocusProps {
   packet: TelemetryPacket;
@@ -11,6 +10,7 @@ interface VehicleFocusProps {
   simPaused: boolean;
   onToggleSimPause: () => void;
   onInjectSimScenario: (vehicleId: string, state: SimulationTargetState) => void;
+  onOpenTrends: () => void;
 }
 
 function formatDelta(current: number | null, base: number, unit: string): string {
@@ -37,6 +37,7 @@ export function VehicleFocus({
   simPaused,
   onToggleSimPause,
   onInjectSimScenario,
+  onOpenTrends,
 }: VehicleFocusProps) {
   const trail: [number, number][] = history
     .filter((item) => item.lat !== null && item.lng !== null)
@@ -58,9 +59,14 @@ export function VehicleFocus({
             <StatusBadge status={packet.status} />
           </div>
 
-          <span className="muted-text mono">
-            Pembaruan {formatUpdatedAt(packet.timestamp)}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <span className="muted-text mono">
+              Pembaruan {formatUpdatedAt(packet.timestamp)}
+            </span>
+            <button type="button" className="btn btn-compact" onClick={onOpenTrends}>
+              Grafik Tren
+            </button>
+          </div>
         </div>
 
         <div className="focus-status-strip">
@@ -137,7 +143,7 @@ export function VehicleFocus({
           trail={trail}
         />
 
-        <section className="panel" aria-label="Pembacaan instrumen fisiologis">
+        <section className="panel instrument-panel" aria-label="Pembacaan instrumen fisiologis">
           <div className="panel-header">
             <h3 className="panel-title">Instrumen Fisiologis Gelang</h3>
             <span className="muted-text">Jendela HRV 120 dtk</span>
@@ -262,8 +268,6 @@ export function VehicleFocus({
           </div>
         </section>
       </div>
-
-      <TelemetryChart records={history} vehicleId={packet.vehicleId} />
     </div>
   );
 }

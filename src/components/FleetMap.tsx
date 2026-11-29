@@ -61,7 +61,16 @@ export function FleetMap({
 
     mapRef.current = map;
 
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            map.invalidateSize({ animate: false });
+          })
+        : null;
+    ro?.observe(el);
+
     return () => {
+      ro?.disconnect();
       map.remove();
       mapRef.current = null;
       markerRef.current = null;
@@ -127,7 +136,7 @@ export function FleetMap({
   };
 
   return (
-    <section className="panel" aria-label="Peta posisi GNSS kendaraan">
+    <section className="panel map-panel" aria-label="Peta posisi GNSS kendaraan">
       <div className="panel-header">
         <h3 className="panel-title">Posisi GNSS Kendaraan</h3>
         <span className="mono muted-text">

@@ -76,6 +76,22 @@ export function NavPulseIcon({ size = 18 }: IconProps) {
   );
 }
 
+export function NavTrendIcon({ size = 18 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M3 15.5H17" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" />
+      <path
+        d="M3.5 12.5L7.5 8.5L11 10.8L16.5 5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
+      />
+      <circle cx="16.5" cy="5" r="1.4" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function NavHistoryIcon({ size = 18 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">

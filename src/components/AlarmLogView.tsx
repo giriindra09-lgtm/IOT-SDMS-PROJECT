@@ -35,6 +35,8 @@ export function AlarmLogView({
   onClearExternalSelectedAlarm,
 }: AlarmLogViewProps) {
   const [filter, setFilter] = useState<AlarmFilter>('ALL');
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 5;
   const [loadingServer, setLoadingServer] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -119,9 +121,17 @@ export function AlarmLogView({
     return true;
   });
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedAlarms = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  useEffect(() => {
+    setPage(1);
+  }, [filter]);
+
   return (
-    <section aria-labelledby="alarms-heading" className="focus-stack">
-      <div className="panel">
+    <section aria-labelledby="alarms-heading" className="page-screen-fill">
+      <div className="panel compact-panel">
         <div className="panel-header">
           <div>
             <h1 id="alarms-heading" className="page-h1">
@@ -186,68 +196,98 @@ export function AlarmLogView({
           </p>
         </div>
       ) : (
-        <div className="panel">
-          <table className="history-table">
-            <thead>
-              <tr>
-                <th>Waktu</th>
-                <th>Unit</th>
-                <th>Tingkat</th>
-                <th>Pemicu</th>
-                <th>Haptik</th>
-                <th>Status Tindak Lanjut</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((alarm) => (
-                <tr key={alarm.id}>
-                  <td data-label="Waktu" className="mono">
-                    {formatAlarmTime(alarm.triggeredAt)}
-                  </td>
-                  <td data-label="Unit">
-                    <span className="mono" style={{ fontWeight: 700 }}>
-                      {alarm.vehicleId}
-                    </span>{' '}
-                    ({alarm.driverName})
-                    {alarm.isSimulated && (
-                      <span className="sim-tag" style={{ marginLeft: '0.4rem' }}>
-                        SIMULASI
-                      </span>
-                    )}
-                  </td>
-                  <td data-label="Tingkat">
-                    <StatusBadge status={alarm.severity} />
-                  </td>
-                  <td data-label="Pemicu">{alarm.triggerReason}</td>
-                  <td data-label="Haptik">{formatHapticLabel(alarm.hapticMode)}</td>
-                  <td data-label="Status Tindak Lanjut">
-                    {alarm.acknowledged ? (
-                      <span>
-                        Ditangani oleh <strong>{alarm.acknowledgedBy}</strong>
-                        {alarm.acknowledgeNote ? `: ${alarm.acknowledgeNote}` : ''}
-                      </span>
-                    ) : (
-                      <span>Belum ditangani</span>
-                    )}
-                  </td>
-                  <td data-label="Aksi">
-                    {alarm.acknowledged ? (
-                      <span className="muted-text">Selesai</span>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-compact btn-primary"
-                        onClick={() => setActiveAlarm(alarm)}
-                      >
-                        Catat Tindak Lanjut
-                      </button>
-                    )}
-                  </td>
+        <div className="panel table-screen-panel">
+          <div className="table-scroll-body">
+            <table className="history-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Unit</th>
+                  <th>Tingkat</th>
+                  <th>Pemicu</th>
+                  <th>Haptik</th>
+                  <th>Status Tindak Lanjut</th>
+                  <th>Aksi</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {pagedAlarms.map((alarm) => (
+                  <tr key={alarm.id}>
+                    <td data-label="Waktu" className="mono">
+                      {formatAlarmTime(alarm.triggeredAt)}
+                    </td>
+                    <td data-label="Unit">
+                      <span className="mono" style={{ fontWeight: 700 }}>
+                        {alarm.vehicleId}
+                      </span>{' '}
+                      ({alarm.driverName})
+                      {alarm.isSimulated && (
+                        <span className="sim-tag" style={{ marginLeft: '0.4rem' }}>
+                          SIMULASI
+                        </span>
+                      )}
+                    </td>
+                    <td data-label="Tingkat">
+                      <StatusBadge status={alarm.severity} />
+                    </td>
+                    <td data-label="Pemicu">{alarm.triggerReason}</td>
+                    <td data-label="Haptik">{formatHapticLabel(alarm.hapticMode)}</td>
+                    <td data-label="Status Tindak Lanjut">
+                      {alarm.acknowledged ? (
+                        <span>
+                          Ditangani oleh <strong>{alarm.acknowledgedBy}</strong>
+                          {alarm.acknowledgeNote ? `: ${alarm.acknowledgeNote}` : ''}
+                        </span>
+                      ) : (
+                        <span>Belum ditangani</span>
+                      )}
+                    </td>
+                    <td data-label="Aksi">
+                      {alarm.acknowledged ? (
+                        <span className="muted-text">Selesai</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-compact btn-primary"
+                          onClick={() => setActiveAlarm(alarm)}
+                        >
+                          Catat Tindak Lanjut
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="pagination-bar">
+            <span className="muted-text mono">
+              Menampilkan {(safePage - 1) * PAGE_SIZE + 1}-
+              {Math.min(safePage * PAGE_SIZE, filtered.length)} dari {filtered.length} alarm
+            </span>
+            <div className="pagination-actions">
+              <button
+                type="button"
+                className="btn btn-compact"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Sebelumnya
+              </button>
+              <span className="mono muted-text">
+                Hal {safePage} / {totalPages}
+              </span>
+              <button
+                type="button"
+                className="btn btn-compact"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              >
+                Berikutnya
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

@@ -5,6 +5,7 @@ import { CriticalBanner } from './components/CriticalBanner';
 import { FleetList, type FleetFilter } from './components/FleetList';
 import { HistoryView } from './components/HistoryView';
 import { TopBar } from './components/TopBar';
+import { TrendsView } from './components/TrendsView';
 import { VehicleFocus } from './components/VehicleFocus';
 import { acknowledgeApiAlarm } from './services/apiClient';
 import { SdmsMqttService } from './services/mqttClient';
@@ -352,16 +353,8 @@ export function App() {
         />
 
         {activeTab === 'live' && (
-          <>
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '0.5rem',
-              }}
-            >
+          <div className="page-screen-fill">
+            <div className="live-header-row">
               <h1 className="page-h1">Pemantauan Kelelahan Pengemudi Armada</h1>
               <span className="muted-text">
                 {operatingMode === 'simulation'
@@ -414,11 +407,22 @@ export function App() {
                     simPaused={simPaused}
                     onToggleSimPause={() => setSimPaused((prev) => !prev)}
                     onInjectSimScenario={handleInjectScenario}
+                    onOpenTrends={() => setActiveTab('trends')}
                   />
                 )}
               </div>
             )}
-          </>
+          </div>
+        )}
+
+        {activeTab === 'trends' && (
+          <TrendsView
+            vehicles={vehicleList}
+            selectedVehicleId={selectedPacket?.vehicleId ?? null}
+            historyByVehicle={activeHistoryMap}
+            onSelectVehicle={setSelectedVehicleId}
+            onBackToLive={() => setActiveTab('live')}
+          />
         )}
 
         {activeTab === 'history' && (

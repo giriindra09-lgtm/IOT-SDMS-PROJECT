@@ -108,7 +108,7 @@ export function TelemetryChart({ records, vehicleId }: TelemetryChartProps) {
   const minSpo2 = minSpo2Candidates.length ? Math.min(...minSpo2Candidates) : null;
 
   return (
-    <section className="panel" aria-label="Grafik tren sinyal fisiologis">
+    <section className="panel chart-panel" aria-label="Grafik tren sinyal fisiologis">
       <div className="panel-header">
         <h3 className="panel-title">
           {mode === 'fatigue'
