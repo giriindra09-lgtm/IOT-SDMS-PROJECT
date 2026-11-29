@@ -88,7 +88,7 @@ export function TopBar({
               />
             </span>
             <div className="brand-title">
-              <span className="brand-code">SDMS Armada</span>
+              <span className="brand-code">SDMS1 Armada</span>
               <span className="brand-sub">Smart Driver Monitoring System</span>
             </div>
           </div>
