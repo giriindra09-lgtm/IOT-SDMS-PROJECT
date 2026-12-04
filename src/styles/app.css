@@ -1631,6 +1631,131 @@ dialog.sdms-dialog::backdrop {
   color: var(--ink-muted);
 }
 
+/* Tombol responsif & menarik — aturan 90/10: warna kerja (navy/teal/krem)
+   untuk semua tombol; coral tetap khusus tombol aksi kritis. */
+.btn,
+.filter-btn,
+.side-nav-item,
+.banner-btn-solid,
+.banner-btn-ghost,
+.mobile-nav-item,
+.vehicle-card {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.btn:active:not(:disabled),
+.filter-btn:active,
+.side-nav-item:active,
+.banner-btn-solid:active,
+.banner-btn-ghost:active,
+.mobile-nav-item:active {
+  transform: scale(0.97);
+}
+
+.btn:focus-visible,
+.filter-btn:focus-visible,
+.side-nav-item:focus-visible,
+.banner-btn-solid:focus-visible,
+.banner-btn-ghost:focus-visible,
+.mobile-nav-item:focus-visible,
+.vehicle-card:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--accent-hover), var(--accent-fill));
+  box-shadow: 0 4px 12px rgb(10 46 58 / 0.22);
+}
+
+.btn-danger {
+  background: linear-gradient(180deg, #c94f36, var(--status-kritis-solid));
+  box-shadow: 0 4px 12px rgb(138 44 18 / 0.28);
+}
+
+.filter-btn[aria-pressed='true'] {
+  box-shadow: 0 3px 9px rgb(10 46 58 / 0.22);
+}
+
+.banner-btn-solid {
+  box-shadow: 0 3px 9px rgb(0 0 0 / 0.22);
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled),
+  .filter-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgb(10 46 58 / 0.16);
+  }
+
+  .btn-primary:hover:not(:disabled),
+  .btn-danger:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgb(10 46 58 / 0.28);
+    filter: brightness(1.06);
+  }
+
+  .banner-btn-solid:hover {
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 6px 14px rgb(0 0 0 / 0.28);
+  }
+
+  .banner-btn-ghost:hover {
+    background: rgb(255 255 255 / 0.16);
+  }
+
+  .side-nav-item:hover {
+    transform: translateX(3px);
+  }
+
+  .vehicle-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgb(10 46 58 / 0.14);
+    border-color: var(--accent-fill);
+  }
+
+  .vehicle-card[aria-pressed='true']:hover {
+    box-shadow:
+      0 0 0 2px var(--accent-fill),
+      0 10px 22px rgb(10 46 58 / 0.14);
+  }
+}
+
+.vehicle-card[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--accent-fill);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .filter-btn,
+  .side-nav-item,
+  .banner-btn-solid,
+  .banner-btn-ghost,
+  .mobile-nav-item,
+  .vehicle-card {
+    transition: none;
+  }
+
+  .btn:active:not(:disabled),
+  .filter-btn:active,
+  .side-nav-item:active,
+  .banner-btn-solid:active,
+  .banner-btn-ghost:active,
+  .mobile-nav-item:active,
+  .btn:hover:not(:disabled),
+  .filter-btn:hover,
+  .vehicle-card:hover {
+    transform: none;
+  }
+}
+
 @media (min-width: 640px) {
   .fleet-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1645,6 +1770,364 @@ dialog.sdms-dialog::backdrop {
 
 .telemetry-pair.single {
   grid-template-columns: 1fr;
+}
+
+/* Notifikasi peringatan: lonceng + toast melayang + panel notifikasi */
+.notif-bell {
+  position: fixed;
+  top: 12px;
+  right: 14px;
+  z-index: 1400;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--border-control);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgb(10 46 58 / 0.16);
+  transition:
+    transform 120ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.notif-bell:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 16px rgb(10 46 58 / 0.22);
+}
+
+.notif-bell:active {
+  transform: scale(0.94);
+}
+
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--status-kritis-solid);
+  color: var(--status-kritis-solid-ink);
+  font-size: 0.66rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--bg-canvas);
+}
+
+.toast-stack {
+  position: fixed;
+  top: 88px;
+  right: 14px;
+  z-index: 1400;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  width: min(338px, calc(100vw - 28px));
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-hairline);
+  border-left: 4px solid var(--status-waspada-border);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 14px 30px rgb(10 46 58 / 0.24);
+  padding: var(--space-3);
+  cursor: pointer;
+  user-select: none;
+  touch-action: pan-y;
+  animation: toast-in 300ms cubic-bezier(0.21, 1.02, 0.73, 1);
+}
+
+.toast[data-severity='KRITIS'] {
+  border-left-color: var(--status-kritis-solid);
+}
+
+.toast.leaving {
+  animation: toast-out 250ms ease-in forwards;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateX(112%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-out {
+  to {
+    transform: translateX(112%);
+    opacity: 0;
+  }
+}
+
+.toast-icon {
+  flex: none;
+  display: inline-flex;
+  margin-top: 1px;
+  color: var(--status-waspada-fg);
+}
+
+.toast[data-severity='KRITIS'] .toast-icon,
+.notif-item[data-severity='KRITIS'] .toast-icon {
+  color: var(--status-kritis-fg);
+}
+
+.toast-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.toast-text {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-primary);
+}
+
+.toast-meta {
+  margin: 3px 0 0;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.toast-close {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toast-close:hover {
+  background: var(--bg-inset);
+  color: var(--ink-primary);
+}
+
+/* Banner kritis melayang: desain banner yang sama, melayang di atas konten,
+   bisa digeser ke kanan untuk disembunyikan. */
+.crit-float {
+  position: fixed;
+  top: 12px;
+  right: 70px;
+  left: 12px;
+  z-index: 1350;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  animation: crit-float-in 280ms ease;
+}
+
+.crit-float:active {
+  cursor: grabbing;
+}
+
+.crit-float.leaving {
+  transition:
+    transform 250ms ease-in,
+    opacity 250ms ease-in;
+  transform: translateX(60%);
+  opacity: 0;
+}
+
+@keyframes crit-float-in {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.crit-float .critical-banner {
+  box-shadow: 0 16px 34px rgb(138 44 18 / 0.35);
+  padding-right: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .crit-float {
+    left: 284px;
+  }
+}
+
+@media (max-width: 639px) {
+  .crit-float {
+    top: 64px;
+    right: 66px;
+  }
+
+  .notif-bell {
+    top: 64px;
+  }
+
+  .toast-stack {
+    top: 118px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crit-float {
+    animation: none;
+  }
+
+  .crit-float.leaving {
+    transition: none;
+  }
+}
+
+.notif-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1440;
+  background: transparent;
+}
+
+.notif-panel {
+  position: fixed;
+  top: 62px;
+  right: 14px;
+  z-index: 1450;
+  width: min(362px, calc(100vw - 24px));
+  max-height: min(72vh, 580px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 20px 44px rgb(10 46 58 / 0.3);
+  overflow: hidden;
+  animation: notif-panel-in 180ms ease;
+}
+
+@keyframes notif-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.notif-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.notif-panel-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.notif-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.notif-empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+}
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-hairline);
+  color: var(--ink-primary);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.notif-item:hover {
+  background: var(--bg-inset);
+}
+
+.notif-item[data-unacked='true'] {
+  background: var(--accent-tint);
+}
+
+.notif-item[data-unacked='true']:hover {
+  background: var(--bg-inset);
+}
+
+.notif-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.notif-item-title {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.notif-item-text {
+  font-size: 0.8rem;
+}
+
+.notif-item-meta {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+
+.notif-panel-foot {
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast.leaving,
+  .notif-panel {
+    animation: none;
+  }
 }
 
 /* Layar lebar: halaman Pemantauan pas 1 layar tanpa scroll */
@@ -1693,9 +2176,34 @@ dialog.sdms-dialog::backdrop {
     font-size: 1.5rem;
   }
 
+  .main-content {
+    padding: var(--space-3) var(--space-5);
+  }
+
+  .critical-banner {
+    padding: var(--space-2) 4.25rem var(--space-2) var(--space-4);
+  }
+
   .vehicle-card {
-    padding: var(--space-3);
+    padding: var(--space-2) var(--space-3);
     gap: var(--space-1);
+  }
+
+  .live-map-wrap .map-panel {
+    padding: var(--space-3);
+  }
+
+  .page-screen-fill {
+    gap: var(--space-2);
+  }
+
+  .live-stack {
+    gap: var(--space-2);
+  }
+
+  .filter-btn {
+    padding-top: 6px;
+    padding-bottom: 6px;
   }
 
   .vc-num {

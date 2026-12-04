@@ -77,6 +77,49 @@ const SIM_CONFIGS: SimVehicleConfig[] = [
     baseline: { hrBpm: 76, rmssdMs: 38.0, sdnnMs: 49.5, spo2Pct: 97.6 },
     initialPhase: 1,
   },
+  {
+    vehicleId: 'SIM-04',
+    plateNumber: 'H 2745 QP (Simulasi)',
+    driverName: 'Unit Simulasi D',
+    deviceId: 'ESP32C3-SIM-04',
+    route: [
+      [-6.9899, 110.4227], // Simpang Lima -> Kota Lama
+      [-6.9825, 110.4198],
+      [-6.9745, 110.4175],
+      [-6.9682, 110.4279],
+      [-6.9758, 110.4352],
+    ],
+    baseline: { hrBpm: 73, rmssdMs: 42.5, sdnnMs: 54.5, spo2Pct: 98.0 },
+    initialPhase: 5,
+  },
+  {
+    vehicleId: 'SIM-05',
+    plateNumber: 'H 6180 TR (Simulasi)',
+    driverName: 'Unit Simulasi E',
+    deviceId: 'ESP32C3-SIM-05',
+    route: [
+      [-7.0121, 110.4652], // Pedurungan -> Mranggen
+      [-7.0089, 110.4875],
+      [-7.0052, 110.5128],
+      [-7.0018, 110.5385],
+    ],
+    baseline: { hrBpm: 75, rmssdMs: 39.5, sdnnMs: 51.0, spo2Pct: 97.7 },
+    initialPhase: 7,
+  },
+  {
+    vehicleId: 'SIM-06',
+    plateNumber: 'H 3517 WA (Simulasi)',
+    driverName: 'Unit Simulasi F',
+    deviceId: 'ESP32C3-SIM-06',
+    route: [
+      [-6.9985, 110.3521], // Ngaliyan -> Mijen
+      [-7.0124, 110.3385],
+      [-7.0289, 110.3242],
+      [-7.0452, 110.3118],
+    ],
+    baseline: { hrBpm: 72, rmssdMs: 43.0, sdnnMs: 55.5, spo2Pct: 98.2 },
+    initialPhase: 2,
+  },
 ];
 
 const T1 = 0.45;

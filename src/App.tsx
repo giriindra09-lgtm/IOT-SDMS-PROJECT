@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlarmLogView } from './components/AlarmLogView';
 import { ConnectionView } from './components/ConnectionView';
-import { CriticalBanner } from './components/CriticalBanner';
+import { CriticalAlertFloat } from './components/CriticalAlertFloat';
 import { FleetList, type FleetFilter } from './components/FleetList';
 import { FleetMap } from './components/FleetMap';
 import { HistoryView } from './components/HistoryView';
+import { NotificationCenter } from './components/NotificationCenter';
 import { TopBar } from './components/TopBar';
 import { TrendsView } from './components/TrendsView';
 import { VehicleFocus } from './components/VehicleFocus';
@@ -334,6 +335,29 @@ export function App() {
         Lewati ke konten utama
       </a>
 
+      <NotificationCenter
+        alarms={activeAlarms}
+        onFocusVehicle={(vehicleId) => {
+          setSelectedVehicleId(vehicleId);
+          setActiveTab('live');
+          setLivePage(1);
+        }}
+        onOpenLog={() => setActiveTab('alarms')}
+      />
+
+      <CriticalAlertFloat
+        criticalAlarms={criticalOpenAlarms}
+        onFocusVehicle={(vehicleId) => {
+          setSelectedVehicleId(vehicleId);
+          setActiveTab('live');
+          setLivePage(1);
+        }}
+        onOpenAlarmModal={(alarm) => {
+          setExternalAlarmModalTarget(alarm);
+          setActiveTab('alarms');
+        }}
+      />
+
       <TopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -349,26 +373,13 @@ export function App() {
 
       <div className="content-column">
       <main id="main-content" tabIndex={-1} className="main-content">
-        <CriticalBanner
-          criticalAlarms={criticalOpenAlarms}
-          onFocusVehicle={(vehicleId) => {
-            setSelectedVehicleId(vehicleId);
-            setActiveTab('live');
-            setLivePage(1);
-          }}
-          onOpenAlarmModal={(alarm) => {
-            setExternalAlarmModalTarget(alarm);
-            setActiveTab('alarms');
-          }}
-        />
-
         {activeTab === 'live' && (
           <div className="page-screen-fill">
             <div className="live-header-row">
               <h1 className="page-h1">Pemantauan Kelelahan Pengemudi Armada</h1>
               <span className="muted-text">
                 {operatingMode === 'simulation'
-                  ? 'Sumber aktif: Mode Simulasi Lokal (3 unit uji Semarang)'
+                  ? `Sumber aktif: Mode Simulasi Lokal (${vehicleList.length} unit uji Semarang)`
                   : `Sumber aktif: Live MQTT (${mqttStatus})`}
               </span>
             </div>

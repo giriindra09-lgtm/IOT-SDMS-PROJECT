@@ -115,6 +115,19 @@ export function NavAlarmIcon({ size = 18 }: IconProps) {
   );
 }
 
+export function BellIcon({ size = 18 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M10 2.8a5.4 5.4 0 0 1 5.4 5.4c0 3.3.8 4.6 1.6 5.6H3c.8-1 1.6-2.3 1.6-5.6A5.4 5.4 0 0 1 10 2.8Z"
+        stroke="currentColor"
+        strokeWidth="1.65"
+      />
+      <path d="M8.2 16.4a1.9 1.9 0 0 0 3.6 0" stroke="currentColor" strokeWidth="1.65" />
+    </svg>
+  );
+}
+
 export function NavLinkIcon({ size = 18 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
