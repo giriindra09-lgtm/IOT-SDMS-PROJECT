@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { AlarmLogView } from './components/AlarmLogView';
 import { ConnectionView } from './components/ConnectionView';
 import { CriticalAlertFloat } from './components/CriticalAlertFloat';
@@ -374,7 +375,13 @@ export function App() {
       <div className="content-column">
       <main id="main-content" tabIndex={-1} className="main-content">
         {activeTab === 'live' && (
-          <div className="page-screen-fill">
+          <motion.div
+            key={`live-${livePage}`}
+            className="page-screen-fill"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+          >
             <div className="live-header-row">
               <h1 className="page-h1">Pemantauan Kelelahan Pengemudi Armada</h1>
               <span className="muted-text">
@@ -498,51 +505,79 @@ export function App() {
                 )}
               </>
             )}
-          </div>
+          </motion.div>
         )}
 
         {activeTab === 'trends' && (
-          <TrendsView
-            vehicles={vehicleList}
-            selectedVehicleId={selectedPacket?.vehicleId ?? null}
-            historyByVehicle={activeHistoryMap}
-            onSelectVehicle={setSelectedVehicleId}
-            onBackToLive={() => setActiveTab('live')}
-          />
+          <motion.div
+            className="tab-motion"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+          >
+            <TrendsView
+              vehicles={vehicleList}
+              selectedVehicleId={selectedPacket?.vehicleId ?? null}
+              historyByVehicle={activeHistoryMap}
+              onSelectVehicle={setSelectedVehicleId}
+              onBackToLive={() => setActiveTab('live')}
+            />
+          </motion.div>
         )}
 
         {activeTab === 'history' && (
-          <HistoryView
-            apiBaseUrl={apiBaseUrl}
-            vehicles={vehicleList}
-            selectedVehicleId={selectedPacket?.vehicleId ?? null}
-            historyByVehicle={activeHistoryMap}
-          />
+          <motion.div
+            className="tab-motion"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+          >
+            <HistoryView
+              apiBaseUrl={apiBaseUrl}
+              vehicles={vehicleList}
+              selectedVehicleId={selectedPacket?.vehicleId ?? null}
+              historyByVehicle={activeHistoryMap}
+            />
+          </motion.div>
         )}
 
         {activeTab === 'alarms' && (
-          <AlarmLogView
-            alarms={activeAlarms}
-            apiBaseUrl={apiBaseUrl}
-            onAcknowledgeAlarm={handleAcknowledgeAlarm}
-            onMergeApiAlarms={handleMergeApiAlarms}
-            externalSelectedAlarm={externalAlarmModalTarget}
-            onClearExternalSelectedAlarm={() => setExternalAlarmModalTarget(null)}
-          />
+          <motion.div
+            className="tab-motion"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+          >
+            <AlarmLogView
+              alarms={activeAlarms}
+              apiBaseUrl={apiBaseUrl}
+              onAcknowledgeAlarm={handleAcknowledgeAlarm}
+              onMergeApiAlarms={handleMergeApiAlarms}
+              externalSelectedAlarm={externalAlarmModalTarget}
+              onClearExternalSelectedAlarm={() => setExternalAlarmModalTarget(null)}
+            />
+          </motion.div>
         )}
 
         {activeTab === 'connection' && (
-          <ConnectionView
-            mqttConfig={mqttConfig}
-            mqttStatus={mqttStatus}
-            mqttError={mqttError}
-            onConnectMqtt={handleConnectMqtt}
-            onDisconnectMqtt={handleDisconnectMqtt}
-            apiBaseUrl={apiBaseUrl}
-            onUpdateApiBaseUrl={setApiBaseUrl}
-            rawLogs={rawLogs}
-            onClearLogs={() => setRawLogs([])}
-          />
+          <motion.div
+            className="tab-motion"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+          >
+            <ConnectionView
+              mqttConfig={mqttConfig}
+              mqttStatus={mqttStatus}
+              mqttError={mqttError}
+              onConnectMqtt={handleConnectMqtt}
+              onDisconnectMqtt={handleDisconnectMqtt}
+              apiBaseUrl={apiBaseUrl}
+              onUpdateApiBaseUrl={setApiBaseUrl}
+              rawLogs={rawLogs}
+              onClearLogs={() => setRawLogs([])}
+            />
+          </motion.div>
         )}
       </main>
 

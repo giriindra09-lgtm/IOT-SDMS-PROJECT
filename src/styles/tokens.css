@@ -41,6 +41,13 @@
   --sidebar-active-bg: #0a4a5a;
   --sidebar-hover-bg: rgba(234, 246, 248, 0.08);
   --sidebar-border: rgba(234, 246, 248, 0.14);
+
+  /* Seri grafik (pola shadcn charts): mengikuti palet 90/10 dasbor */
+  --chart-1: #0d7d8c;
+  --chart-2: #0a4a5a;
+  --chart-3: #b93f27;
+  --chart-4: #a08c5a;
+  --chart-5: #5b7c8a;
 }
 
 [data-theme='dark'] {
@@ -85,6 +92,13 @@
   --sidebar-active-bg: #0a4a5a;
   --sidebar-hover-bg: rgba(234, 246, 248, 0.07);
   --sidebar-border: rgba(234, 246, 248, 0.12);
+
+  /* Seri grafik (pola shadcn charts) — versi tema gelap, dinaikkan terangnya */
+  --chart-1: #2fa8b8;
+  --chart-2: #8fc1ce;
+  --chart-3: #e0785f;
+  --chart-4: #c2ac72;
+  --chart-5: #9db8c2;
 }
 
 :root {

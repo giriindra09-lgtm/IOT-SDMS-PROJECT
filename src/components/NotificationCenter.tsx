@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import type { AlarmEvent } from '../types/telemetry';
 import { BellIcon, StatusShapeIcon } from './Icons';
 
@@ -194,10 +195,26 @@ export function NotificationCenter({ alarms, onFocusVehicle, onOpenLog }: Notifi
         )}
       </button>
 
-      {panelOpen && (
-        <>
-          <div className="notif-backdrop" onClick={() => setPanelOpen(false)} aria-hidden="true" />
-          <section className="notif-panel" aria-label="Daftar notifikasi peringatan">
+      <AnimatePresence>
+        {panelOpen && (
+          <>
+            <motion.div
+              className="notif-backdrop"
+              onClick={() => setPanelOpen(false)}
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+            />
+            <motion.section
+              className="notif-panel"
+              aria-label="Daftar notifikasi peringatan"
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+            >
             <header className="notif-panel-head">
               <h3>Notifikasi Peringatan</h3>
               <span className="muted-text">
@@ -249,9 +266,10 @@ export function NotificationCenter({ alarms, onFocusVehicle, onOpenLog }: Notifi
                 Buka Log Alarm Lengkap
               </button>
             </footer>
-          </section>
-        </>
-      )}
+            </motion.section>
+          </>
+        )}
+      </AnimatePresence>
 
       <div className="toast-stack" aria-live="polite">
         {visible.map((toast) => (

@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+import { animate, spring } from 'animejs';
 import type { OperatingMode, TelemetryPacket } from '../types/telemetry';
 import type { SimulationTargetState } from '../services/simulator';
 import { FleetMap } from './FleetMap';
@@ -48,6 +50,56 @@ export function VehicleFocus({
   const ikPct = Math.max(0, Math.min(100, packet.fatigueIndex * 100));
   const t1Pct = Math.round(packet.t1 * 100);
   const t2Pct = Math.round(packet.t2 * 100);
+
+  // Fisika pegas Anime.js: penanda & angka IK memegas ke nilai baru
+  // (prinsip follow-through — gerakannya melampaui lalu menetap).
+  const ikMarkerRef = useRef<HTMLDivElement | null>(null);
+  const ikValueRef = useRef<HTMLDivElement | null>(null);
+  const ikShownRef = useRef({ pct: ikPct, val: packet.fatigueIndex });
+
+  useEffect(() => {
+    const marker = ikMarkerRef.current;
+    const valueEl = ikValueRef.current;
+    const from = ikShownRef.current;
+    const to = { pct: ikPct, val: packet.fatigueIndex };
+    ikShownRef.current = to;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (marker) marker.style.left = `${to.pct}%`;
+      if (valueEl) valueEl.textContent = to.val.toFixed(2);
+      return;
+    }
+
+    const springEase = spring({ mass: 1, stiffness: 110, damping: 13 });
+    const anims: Array<{ revert: () => void }> = [];
+    if (marker) {
+      const proxy = { v: from.pct };
+      anims.push(
+        animate(proxy, {
+          v: to.pct,
+          ease: springEase,
+          onUpdate: () => {
+            marker.style.left = `${proxy.v}%`;
+          },
+        })
+      );
+    }
+    if (valueEl) {
+      const proxy = { v: from.val };
+      anims.push(
+        animate(proxy, {
+          v: to.val,
+          ease: springEase,
+          onUpdate: () => {
+            valueEl.textContent = proxy.v.toFixed(2);
+          },
+        })
+      );
+    }
+    return () => {
+      for (const a of anims) a.revert();
+    };
+  }, [ikPct, packet.fatigueIndex]);
 
   return (
     <div className="focus-stack">
@@ -161,7 +213,9 @@ export function VehicleFocus({
                   {packet.t2.toFixed(2)}
                 </div>
               </div>
-              <div className="ik-value">{packet.fatigueIndex.toFixed(2)}</div>
+              <div className="ik-value" ref={ikValueRef}>
+                {packet.fatigueIndex.toFixed(2)}
+              </div>
             </div>
 
             <div
@@ -176,7 +230,7 @@ export function VehicleFocus({
               </div>
               <div className="ik-tick" style={{ left: `${t1Pct}%` }} title={`T1 = ${packet.t1}`} />
               <div className="ik-tick" style={{ left: `${t2Pct}%` }} title={`T2 = ${packet.t2}`} />
-              <div className="ik-marker" style={{ left: `${ikPct}%` }} />
+              <div className="ik-marker" ref={ikMarkerRef} style={{ left: `${ikPct}%` }} />
             </div>
 
             <div className="ik-scale-labels">

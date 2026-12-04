@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import type { FatigueStatus, TelemetryPacket } from '../types/telemetry';
 import { formatHapticLabel, StatusBadge } from './StatusBadge';
 
@@ -88,17 +89,27 @@ export function FleetList({
         </div>
       ) : (
         <div className="fleet-grid">
-          {visible.map((unit) => {
+          {visible.map((unit, idx) => {
             const isSelected = unit.vehicleId === selectedVehicleId;
             const ikPct = Math.max(0, Math.min(100, unit.fatigueIndex * 100));
             return (
-              <button
+              <motion.button
                 key={unit.vehicleId}
                 type="button"
                 className="vehicle-card"
                 data-status={unit.status}
                 aria-current={isSelected ? 'true' : undefined}
                 onClick={() => onSelectVehicle(unit.vehicleId)}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                whileTap={{ scale: 0.97 }}
+                whileHover={{ y: -2 }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 320,
+                  damping: 28,
+                  delay: Math.min(idx, 5) * 0.055,
+                }}
               >
                 <div className="vc-top">
                   <div>
@@ -141,7 +152,7 @@ export function FleetList({
                   <span>{formatHapticLabel(unit.hapticMode)}</span>
                   <span className="mono">{formatTimeShort(unit.timestamp)}</span>
                 </div>
-              </button>
+              </motion.button>
             );
           })}
         </div>

@@ -1638,14 +1638,24 @@ dialog.sdms-dialog::backdrop {
 .side-nav-item,
 .banner-btn-solid,
 .banner-btn-ghost,
-.mobile-nav-item,
-.vehicle-card {
+.mobile-nav-item {
   transition:
     background-color 150ms ease,
     color 150ms ease,
     border-color 150ms ease,
     box-shadow 150ms ease,
     transform 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Transform kartu armada dipegang Motion (entrance spring + whileTap/whileHover) */
+.vehicle-card {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -1716,19 +1726,18 @@ dialog.sdms-dialog::backdrop {
   }
 
   .vehicle-card:hover {
-    transform: translateY(-2px);
     box-shadow: 0 10px 22px rgb(10 46 58 / 0.14);
     border-color: var(--accent-fill);
   }
 
-  .vehicle-card[aria-pressed='true']:hover {
+  .vehicle-card[aria-current='true']:hover {
     box-shadow:
       0 0 0 2px var(--accent-fill),
       0 10px 22px rgb(10 46 58 / 0.14);
   }
 }
 
-.vehicle-card[aria-pressed='true'] {
+.vehicle-card[aria-current='true'] {
   box-shadow: 0 0 0 2px var(--accent-fill);
 }
 
@@ -1778,8 +1787,8 @@ dialog.sdms-dialog::backdrop {
   top: 12px;
   right: 14px;
   z-index: 1400;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--border-control);
   background: var(--bg-surface);
@@ -2004,6 +2013,61 @@ dialog.sdms-dialog::backdrop {
   }
 }
 
+/* === Library reel: Motion (transisi tab) + shadcn charts (Recharts) === */
+.tab-motion {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+}
+
+.chart-recharts {
+  width: 100%;
+  height: 240px;
+}
+
+.trends-chart-fill .chart-recharts {
+  flex: 1 1 0%;
+  min-height: 0;
+  height: auto;
+}
+
+.chart-tip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-elevated);
+  padding: 0.5rem 0.65rem;
+  font-size: 0.78rem;
+  color: var(--ink-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.chart-tip-time {
+  color: var(--ink-muted);
+  font-size: 0.7rem;
+}
+
+.chart-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.chart-tip-row strong {
+  margin-left: auto;
+  padding-left: 0.75rem;
+}
+
+.chart-tip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
 .notif-backdrop {
   position: fixed;
   inset: 0;
@@ -2025,7 +2089,6 @@ dialog.sdms-dialog::backdrop {
   border-radius: var(--radius-panel);
   box-shadow: 0 20px 44px rgb(10 46 58 / 0.3);
   overflow: hidden;
-  animation: notif-panel-in 180ms ease;
 }
 
 @keyframes notif-panel-in {

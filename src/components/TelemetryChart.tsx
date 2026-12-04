@@ -1,4 +1,15 @@
 import { useState } from 'react';
+import {
+  Area,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import type { TelemetryPacket } from '../types/telemetry';
 
 interface TelemetryChartProps {
@@ -8,29 +19,12 @@ interface TelemetryChartProps {
 
 type ChartMode = 'fatigue' | 'hrv';
 
-const WIDTH = 680;
-const HEIGHT = 230;
-const PAD = { top: 18, right: 44, bottom: 28, left: 44 };
-
-function buildPolylinePoints(
-  values: (number | null)[],
-  minVal: number,
-  maxVal: number
-): string {
-  const innerW = WIDTH - PAD.left - PAD.right;
-  const innerH = HEIGHT - PAD.top - PAD.bottom;
-  const count = Math.max(1, values.length - 1);
-  const span = maxVal - minVal || 1;
-
-  const pts: string[] = [];
-  values.forEach((v, idx) => {
-    if (v === null) return;
-    const x = PAD.left + (idx / count) * innerW;
-    const clamped = Math.max(minVal, Math.min(maxVal, v));
-    const y = PAD.top + (1 - (clamped - minVal) / span) * innerH;
-    pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-  });
-  return pts.join(' ');
+interface ChartRow {
+  t: string;
+  ik: number;
+  spo2: number | null;
+  hr: number | null;
+  rmssd: number | null;
 }
 
 function formatAxisTime(iso: string | undefined): string {
@@ -42,6 +36,61 @@ function formatAxisTime(iso: string | undefined): string {
     minute: '2-digit',
     second: '2-digit',
   });
+}
+
+const AXIS_TICK = {
+  fontSize: 10,
+  fontFamily: 'var(--font-mono)',
+  fill: 'var(--ink-muted)',
+} as const;
+
+interface ChartTipProps {
+  active?: boolean;
+  label?: string;
+  payload?: Array<{
+    dataKey?: string | number;
+    value?: number | string | null;
+    color?: string;
+  }>;
+  mode: ChartMode;
+}
+
+function ChartTip({ active, label, payload, mode }: ChartTipProps) {
+  if (!active || !payload || payload.length === 0) return null;
+  const byKey = new Map(payload.map((p) => [String(p.dataKey), p]));
+  const rows: Array<{ name: string; text: string; color?: string }> = [];
+  if (mode === 'fatigue') {
+    const ik = byKey.get('ik');
+    if (ik && typeof ik.value === 'number') {
+      rows.push({ name: 'Indeks Kelelahan', text: ik.value.toFixed(2), color: ik.color });
+    }
+    const spo2 = byKey.get('spo2');
+    if (spo2 && typeof spo2.value === 'number') {
+      rows.push({ name: 'SpO2', text: `${spo2.value.toFixed(1)}%`, color: spo2.color });
+    }
+  } else {
+    const rmssd = byKey.get('rmssd');
+    if (rmssd && typeof rmssd.value === 'number') {
+      rows.push({ name: 'RMSSD', text: `${rmssd.value.toFixed(1)} ms`, color: rmssd.color });
+    }
+    const hr = byKey.get('hr');
+    if (hr && typeof hr.value === 'number') {
+      rows.push({ name: 'Detak Jantung', text: `${hr.value.toFixed(1)} bpm`, color: hr.color });
+    }
+  }
+  if (rows.length === 0) return null;
+  return (
+    <div className="chart-tip" role="status">
+      <div className="chart-tip-time mono">{label}</div>
+      {rows.map((r) => (
+        <div key={r.name} className="chart-tip-row">
+          <span className="chart-tip-dot" style={{ background: r.color }} />
+          <span>{r.name}</span>
+          <strong className="mono">{r.text}</strong>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function TelemetryChart({ records, vehicleId }: TelemetryChartProps) {
@@ -65,18 +114,13 @@ export function TelemetryChart({ records, vehicleId }: TelemetryChartProps) {
   }
 
   const slice = records.slice(-36);
-  const innerH = HEIGHT - PAD.top - PAD.bottom;
-
-  const ikPoints = buildPolylinePoints(
-    slice.map((r) => r.fatigueIndex),
-    0,
-    1
-  );
-  const spo2Points = buildPolylinePoints(
-    slice.map((r) => r.spo2Pct),
-    88,
-    100
-  );
+  const data: ChartRow[] = slice.map((r) => ({
+    t: formatAxisTime(r.timestamp),
+    ik: r.fatigueIndex,
+    spo2: r.spo2Pct,
+    hr: r.hrBpm,
+    rmssd: r.rmssdMs,
+  }));
 
   const hrValues = slice.map((r) => r.hrBpm).filter((v): v is number => v !== null);
   const rmssdValues = slice.map((r) => r.rmssdMs).filter((v): v is number => v !== null);
@@ -85,20 +129,6 @@ export function TelemetryChart({ records, vehicleId }: TelemetryChartProps) {
   const hrMax = hrValues.length ? Math.ceil(Math.max(...hrValues) + 5) : 110;
   const rmssdMin = rmssdValues.length ? Math.floor(Math.min(...rmssdValues) - 5) : 20;
   const rmssdMax = rmssdValues.length ? Math.ceil(Math.max(...rmssdValues) + 5) : 90;
-
-  const hrPoints = buildPolylinePoints(
-    slice.map((r) => r.hrBpm),
-    hrMin,
-    hrMax
-  );
-  const rmssdPoints = buildPolylinePoints(
-    slice.map((r) => r.rmssdMs),
-    rmssdMin,
-    rmssdMax
-  );
-
-  const t1Y = PAD.top + (1 - 0.45) * innerH;
-  const t2Y = PAD.top + (1 - 0.75) * innerH;
 
   const latest = slice[slice.length - 1];
   const peakIk = Math.max(...slice.map((r) => r.fatigueIndex));
@@ -136,203 +166,175 @@ export function TelemetryChart({ records, vehicleId }: TelemetryChartProps) {
         </div>
       </div>
 
-      <div className="chart-svg-wrap">
-        <svg
-          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-          style={{ display: 'block', width: '100%', height: 'auto' }}
-          role="img"
-          aria-label={
-            mode === 'fatigue'
-              ? `Grafik garis Indeks Kelelahan dan SpO2 untuk ${vehicleId}`
-              : `Grafik garis RMSSD dan detak jantung untuk ${vehicleId}`
-          }
-        >
-          <line
-            x1={PAD.left}
-            y1={PAD.top}
-            x2={PAD.left}
-            y2={HEIGHT - PAD.bottom}
-            stroke="var(--border-control)"
-            strokeWidth="1"
-          />
-          <line
-            x1={PAD.left}
-            y1={HEIGHT - PAD.bottom}
-            x2={WIDTH - PAD.right}
-            y2={HEIGHT - PAD.bottom}
-            stroke="var(--border-control)"
-            strokeWidth="1"
-          />
-
-          {mode === 'fatigue' ? (
-            <>
-              <line
-                x1={PAD.left}
-                y1={t1Y}
-                x2={WIDTH - PAD.right}
-                y2={t1Y}
-                stroke="var(--status-waspada-fg)"
-                strokeWidth="1"
-                strokeDasharray="4 4"
+      <div
+        className="chart-recharts"
+        role="img"
+        aria-label={
+          mode === 'fatigue'
+            ? `Grafik garis Indeks Kelelahan dan SpO2 untuk ${vehicleId}`
+            : `Grafik garis RMSSD dan detak jantung untuk ${vehicleId}`
+        }
+      >
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={data} margin={{ top: 10, right: 6, bottom: 0, left: 0 }}>
+            <defs>
+              <linearGradient id="sdmsIkFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.3} />
+                <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.02} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid
+              stroke="var(--border-control)"
+              strokeOpacity={0.35}
+              vertical={false}
+            />
+            <XAxis
+              dataKey="t"
+              tick={AXIS_TICK}
+              tickLine={false}
+              axisLine={{ stroke: 'var(--border-control)' }}
+              interval="preserveStartEnd"
+              minTickGap={48}
+            />
+            {/* PENTING: anak ComposedChart tidak boleh dibungkus fragment —
+                Recharts v2 tidak bisa membaca sumbu/seri di dalam <></>. */}
+            {mode === 'fatigue' && (
+              <YAxis
+                yAxisId="ik"
+                domain={[0, 1]}
+                ticks={[0, 0.45, 0.75, 1]}
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={false}
+                width={36}
               />
-              <text
-                x={PAD.left + 4}
-                y={t1Y - 4}
-                fontSize="10"
-                fill="var(--status-waspada-fg)"
-                fontFamily="var(--font-mono)"
-              >
-                T1 0.45
-              </text>
-
-              <line
-                x1={PAD.left}
-                y1={t2Y}
-                x2={WIDTH - PAD.right}
-                y2={t2Y}
+            )}
+            {mode === 'fatigue' && (
+              <YAxis
+                yAxisId="spo2"
+                orientation="right"
+                domain={[88, 100]}
+                ticks={[88, 94, 100]}
+                tick={{ ...AXIS_TICK, fill: 'var(--chart-2)' }}
+                tickLine={false}
+                axisLine={false}
+                width={38}
+                tickFormatter={(v: number) => `${v}%`}
+              />
+            )}
+            {mode === 'fatigue' && (
+              <ReferenceLine
+                yAxisId="ik"
+                y={0.45}
+                stroke="var(--status-waspada-fg)"
+                strokeDasharray="4 4"
+                label={{
+                  value: 'T1 0.45',
+                  position: 'insideTopLeft',
+                  fontSize: 10,
+                  fontFamily: 'var(--font-mono)',
+                  fill: 'var(--status-waspada-fg)',
+                }}
+              />
+            )}
+            {mode === 'fatigue' && (
+              <ReferenceLine
+                yAxisId="ik"
+                y={0.75}
                 stroke="var(--status-kritis-fg)"
-                strokeWidth="1"
                 strokeDasharray="4 4"
+                label={{
+                  value: 'T2 0.75',
+                  position: 'insideTopLeft',
+                  fontSize: 10,
+                  fontFamily: 'var(--font-mono)',
+                  fill: 'var(--status-kritis-fg)',
+                }}
               />
-              <text
-                x={PAD.left + 4}
-                y={t2Y - 4}
-                fontSize="10"
-                fill="var(--status-kritis-fg)"
-                fontFamily="var(--font-mono)"
-              >
-                T2 0.75
-              </text>
-
-              <polyline
-                fill="none"
-                stroke="var(--accent-text)"
-                strokeWidth="2.4"
-                points={ikPoints}
+            )}
+            {mode === 'fatigue' && (
+              <Area
+                yAxisId="ik"
+                type="monotone"
+                dataKey="ik"
+                stroke="var(--chart-1)"
+                strokeWidth={2.4}
+                fill="url(#sdmsIkFill)"
+                dot={false}
+                activeDot={{ r: 3.5 }}
+                animationDuration={500}
               />
-              <polyline
-                fill="none"
-                stroke="var(--status-normal-fg)"
-                strokeWidth="2"
+            )}
+            {mode === 'fatigue' && (
+              <Line
+                yAxisId="spo2"
+                type="monotone"
+                dataKey="spo2"
+                stroke="var(--chart-2)"
+                strokeWidth={2}
                 strokeDasharray="6 3"
-                points={spo2Points}
+                dot={false}
+                activeDot={{ r: 3 }}
+                connectNulls
+                animationDuration={500}
               />
-
-              <text
-                x={PAD.left - 6}
-                y={PAD.top + 8}
-                textAnchor="end"
-                fontSize="10"
-                fill="var(--ink-muted)"
-                fontFamily="var(--font-mono)"
-              >
-                1.0
-              </text>
-              <text
-                x={PAD.left - 6}
-                y={HEIGHT - PAD.bottom}
-                textAnchor="end"
-                fontSize="10"
-                fill="var(--ink-muted)"
-                fontFamily="var(--font-mono)"
-              >
-                0.0
-              </text>
-              <text
-                x={WIDTH - PAD.right + 6}
-                y={PAD.top + 8}
-                fontSize="10"
-                fill="var(--status-normal-fg)"
-                fontFamily="var(--font-mono)"
-              >
-                100%
-              </text>
-              <text
-                x={WIDTH - PAD.right + 6}
-                y={HEIGHT - PAD.bottom}
-                fontSize="10"
-                fill="var(--status-normal-fg)"
-                fontFamily="var(--font-mono)"
-              >
-                88%
-              </text>
-            </>
-          ) : (
-            <>
-              <polyline
-                fill="none"
-                stroke="var(--accent-text)"
-                strokeWidth="2.4"
-                points={rmssdPoints}
+            )}
+            {mode === 'hrv' && (
+              <YAxis
+                yAxisId="rmssd"
+                domain={[rmssdMin, rmssdMax]}
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={false}
+                width={44}
+                tickFormatter={(v: number) => `${v}ms`}
               />
-              <polyline
-                fill="none"
-                stroke="var(--status-waspada-fg)"
-                strokeWidth="2"
+            )}
+            {mode === 'hrv' && (
+              <YAxis
+                yAxisId="hr"
+                orientation="right"
+                domain={[hrMin, hrMax]}
+                tick={{ ...AXIS_TICK, fill: 'var(--chart-4)' }}
+                tickLine={false}
+                axisLine={false}
+                width={34}
+              />
+            )}
+            {mode === 'hrv' && (
+              <Area
+                yAxisId="rmssd"
+                type="monotone"
+                dataKey="rmssd"
+                stroke="var(--chart-1)"
+                strokeWidth={2.4}
+                fill="url(#sdmsIkFill)"
+                dot={false}
+                activeDot={{ r: 3.5 }}
+                connectNulls
+                animationDuration={500}
+              />
+            )}
+            {mode === 'hrv' && (
+              <Line
+                yAxisId="hr"
+                type="monotone"
+                dataKey="hr"
+                stroke="var(--chart-4)"
+                strokeWidth={2}
                 strokeDasharray="5 3"
-                points={hrPoints}
+                dot={false}
+                activeDot={{ r: 3 }}
+                connectNulls
+                animationDuration={500}
               />
-              <text
-                x={PAD.left - 6}
-                y={PAD.top + 8}
-                textAnchor="end"
-                fontSize="10"
-                fill="var(--accent-text)"
-                fontFamily="var(--font-mono)"
-              >
-                {rmssdMax}ms
-              </text>
-              <text
-                x={PAD.left - 6}
-                y={HEIGHT - PAD.bottom}
-                textAnchor="end"
-                fontSize="10"
-                fill="var(--accent-text)"
-                fontFamily="var(--font-mono)"
-              >
-                {rmssdMin}ms
-              </text>
-              <text
-                x={WIDTH - PAD.right + 6}
-                y={PAD.top + 8}
-                fontSize="10"
-                fill="var(--status-waspada-fg)"
-                fontFamily="var(--font-mono)"
-              >
-                {hrMax}
-              </text>
-              <text
-                x={WIDTH - PAD.right + 6}
-                y={HEIGHT - PAD.bottom}
-                fontSize="10"
-                fill="var(--status-waspada-fg)"
-                fontFamily="var(--font-mono)"
-              >
-                {hrMin}
-              </text>
-            </>
-          )}
-
-          <text
-            x={PAD.left}
-            y={HEIGHT - 8}
-            fontSize="10"
-            fill="var(--ink-muted)"
-            fontFamily="var(--font-mono)"
-          >
-            {formatAxisTime(slice[0]?.timestamp)}
-          </text>
-          <text
-            x={WIDTH - PAD.right}
-            y={HEIGHT - 8}
-            textAnchor="end"
-            fontSize="10"
-            fill="var(--ink-muted)"
-            fontFamily="var(--font-mono)"
-          >
-            {formatAxisTime(latest?.timestamp)}
-          </text>
-        </svg>
+            )}
+            <Tooltip
+              content={<ChartTip mode={mode} />}
+              cursor={{ stroke: 'var(--border-control)', strokeDasharray: '3 3' }}
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
       </div>
 
       <div className="chart-summary-row mono">
