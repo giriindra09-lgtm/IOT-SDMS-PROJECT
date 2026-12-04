@@ -1,76 +1,90 @@
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --bg-canvas: #f4f3ef;
-  --bg-surface: #ffffff;
-  --bg-inset: #eae8e1;
-  --border-hairline: #d3cfc4;
-  --border-control: #6e6a60;
-  --ink-primary: #16181a;
-  --ink-muted: #4a4e54;
-  --accent-fill: #0b4f8a;
-  --accent-hover: #083d6b;
-  --accent-text: #0b4f8a;
-  --accent-tint: #e7f0f8;
+  --bg-canvas: #f2ecdd;
+  --bg-surface: #fffdf6;
+  --bg-inset: #ede7d6;
+  --border-hairline: #ddd5bf;
+  --border-control: #6f6a58;
+  --ink-primary: #0a2e3a;
+  --ink-muted: #4c6068;
+  --accent-fill: #0d7d8c;
+  --accent-hover: #0a4a5a;
+  --accent-text: #0a4a5a;
+  --accent-tint: #e2eff0;
   --accent-ink-on-fill: #ffffff;
 
-  --status-normal-fg: #11613b;
-  --status-normal-bg: #e5f4ec;
-  --status-normal-border: #8dc7a9;
+  --status-normal-fg: #0a4a5a;
+  --status-normal-bg: #e0eeee;
+  --status-normal-border: #8fb8bc;
 
-  --status-waspada-fg: #7a4600;
-  --status-waspada-bg: #fef3d6;
-  --status-waspada-border: #d9a441;
+  --status-waspada-fg: #5a470d;
+  --status-waspada-bg: #f0ead6;
+  --status-waspada-border: #b3a67f;
 
-  --status-kritis-fg: #9e1b1b;
-  --status-kritis-bg: #fde8e8;
-  --status-kritis-border: #e07c7c;
-  --status-kritis-solid: #b91c1c;
+  --status-kritis-fg: #8a2c12;
+  --status-kritis-bg: #fbe9e2;
+  --status-kritis-border: #e08a76;
+  --status-kritis-solid: #b93f27;
   --status-kritis-solid-ink: #ffffff;
 
-  --status-invalid-fg: #4a4e54;
-  --status-invalid-bg: #eae8e1;
-  --status-invalid-border: #9c988d;
+  --status-invalid-fg: #55534b;
+  --status-invalid-bg: #efede6;
+  --status-invalid-border: #a39e8d;
 
-  --focus-ring: #0b4f8a;
-  --shadow-elevated: 0 4px 14px rgba(22, 24, 26, 0.08);
+  --focus-ring: #0d7d8c;
+  --shadow-elevated: 0 4px 14px rgba(10, 46, 58, 0.1);
+
+  --sidebar-bg: #0a2e3a;
+  --sidebar-ink: #eaf6f8;
+  --sidebar-muted: rgba(234, 246, 248, 0.62);
+  --sidebar-active-bg: #0a4a5a;
+  --sidebar-hover-bg: rgba(234, 246, 248, 0.08);
+  --sidebar-border: rgba(234, 246, 248, 0.14);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg-canvas: #111417;
-  --bg-surface: #181c20;
-  --bg-inset: #22272d;
-  --border-hairline: #2e353d;
-  --border-control: #7a848e;
-  --ink-primary: #f0f2f4;
-  --ink-muted: #a8b1ba;
-  --accent-fill: #155d9e;
-  --accent-hover: #1d6eb8;
-  --accent-text: #6eb4f7;
-  --accent-tint: #13283d;
+  --bg-canvas: #081c22;
+  --bg-surface: #0e2a33;
+  --bg-inset: #0d2831;
+  --border-hairline: #1e4049;
+  --border-control: #7d97a0;
+  --ink-primary: #eaf6f8;
+  --ink-muted: #9db8bd;
+  --accent-fill: #0d7d8c;
+  --accent-hover: #128296;
+  --accent-text: #7cc4cf;
+  --accent-tint: #10333b;
   --accent-ink-on-fill: #ffffff;
 
-  --status-normal-fg: #6ee0a8;
-  --status-normal-bg: #102b1e;
-  --status-normal-border: #256347;
+  --status-normal-fg: #7cc4cf;
+  --status-normal-bg: #0d2e33;
+  --status-normal-border: #2a5a60;
 
-  --status-waspada-fg: #f6c15c;
-  --status-waspada-bg: #2d210b;
-  --status-waspada-border: #87611d;
+  --status-waspada-fg: #e0c688;
+  --status-waspada-bg: #29261b;
+  --status-waspada-border: #6e6242;
 
-  --status-kritis-fg: #ff8a8a;
-  --status-kritis-bg: #331315;
-  --status-kritis-border: #9c383e;
-  --status-kritis-solid: #b91c1c;
+  --status-kritis-fg: #f0937a;
+  --status-kritis-bg: #33150e;
+  --status-kritis-border: #8a4630;
+  --status-kritis-solid: #b93f27;
   --status-kritis-solid-ink: #ffffff;
 
-  --status-invalid-fg: #b4bcc4;
-  --status-invalid-bg: #22272d;
-  --status-invalid-border: #5c6670;
+  --status-invalid-fg: #b4bcc0;
+  --status-invalid-bg: #16262b;
+  --status-invalid-border: #4b5a60;
 
-  --focus-ring: #6eb4f7;
+  --focus-ring: #7cc4cf;
   --shadow-elevated: 0 6px 20px rgba(0, 0, 0, 0.45);
+
+  --sidebar-bg: #06161b;
+  --sidebar-ink: #eaf6f8;
+  --sidebar-muted: rgba(234, 246, 248, 0.58);
+  --sidebar-active-bg: #0a4a5a;
+  --sidebar-hover-bg: rgba(234, 246, 248, 0.07);
+  --sidebar-border: rgba(234, 246, 248, 0.12);
 }
 
 :root {
@@ -78,8 +92,8 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
 
   --radius-tag: 2px;
-  --radius-control: 6px;
-  --radius-panel: 8px;
+  --radius-control: 10px;
+  --radius-panel: 14px;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;

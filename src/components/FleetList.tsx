@@ -1,5 +1,5 @@
 import type { FatigueStatus, TelemetryPacket } from '../types/telemetry';
-import { StatusBadge } from './StatusBadge';
+import { formatHapticLabel, StatusBadge } from './StatusBadge';
 
 export type FleetFilter = 'ALL' | FatigueStatus;
 
@@ -52,23 +52,23 @@ export function FleetList({
     filter === 'ALL' ? sorted : sorted.filter((item) => item.status === filter);
 
   return (
-    <aside className="panel fleet-rail" aria-label="Daftar unit armada">
-      <div className="panel-header" style={{ marginBottom: 0 }}>
-        <h2 className="panel-title">Antrean Armada ({vehicles.length})</h2>
-      </div>
+    <section className="fleet-section" aria-label="Daftar unit armada">
+      <div className="fleet-section-head">
+        <h2 className="panel-title">Armada ({vehicles.length})</h2>
 
-      <div className="filter-row" role="group" aria-label="Filter status unit">
-        {FILTER_OPTIONS.map((opt) => (
-          <button
-            key={opt.id}
-            type="button"
-            className="filter-btn"
-            aria-pressed={filter === opt.id}
-            onClick={() => onFilterChange(opt.id)}
-          >
-            {opt.label}
-          </button>
-        ))}
+        <div className="filter-row" role="group" aria-label="Filter status unit">
+          {FILTER_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className="filter-btn"
+              aria-pressed={filter === opt.id}
+              onClick={() => onFilterChange(opt.id)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {visible.length === 0 ? (
@@ -87,39 +87,65 @@ export function FleetList({
           )}
         </div>
       ) : (
-        <div className="fleet-items">
+        <div className="fleet-grid">
           {visible.map((unit) => {
             const isSelected = unit.vehicleId === selectedVehicleId;
+            const ikPct = Math.max(0, Math.min(100, unit.fatigueIndex * 100));
             return (
               <button
                 key={unit.vehicleId}
                 type="button"
-                className="fleet-item"
+                className="vehicle-card"
+                data-status={unit.status}
                 aria-current={isSelected ? 'true' : undefined}
                 onClick={() => onSelectVehicle(unit.vehicleId)}
               >
-                <div className="fleet-item-top">
+                <div className="vc-top">
                   <div>
-                    <div className="fleet-item-id mono">{unit.vehicleId}</div>
-                    <div className="fleet-item-driver">
-                      {unit.driverName} ({unit.plateNumber})
-                    </div>
+                    <div className="vc-id mono">{unit.vehicleId}</div>
+                    <div className="vc-driver">{unit.driverName}</div>
                   </div>
                   <StatusBadge status={unit.status} />
                 </div>
 
-                <div className="fleet-item-meta mono">
-                  <span>IK {unit.fatigueIndex.toFixed(2)}</span>
-                  <span>
-                    SpO2 {unit.spo2Pct !== null ? `${unit.spo2Pct.toFixed(1)}%` : '--'}
-                  </span>
-                  <span>{formatTimeShort(unit.timestamp)}</span>
+                <div className="vc-sub">{unit.plateNumber.replace(' (Simulasi)', '')}</div>
+
+                <div className="vc-metrics">
+                  <div className="vc-metric">
+                    <span className="vc-num">{unit.fatigueIndex.toFixed(2)}</span>
+                    <span className="vc-lab">Indeks</span>
+                  </div>
+                  <div className="vc-metric">
+                    <span className="vc-num">
+                      {unit.spo2Pct !== null ? `${unit.spo2Pct.toFixed(0)}%` : '--'}
+                    </span>
+                    <span className="vc-lab">SpO2</span>
+                  </div>
+                  <div className="vc-metric">
+                    <span className="vc-num">
+                      {unit.hrBpm !== null ? unit.hrBpm.toFixed(0) : '--'}
+                    </span>
+                    <span className="vc-lab">HR bpm</span>
+                  </div>
+                </div>
+
+                <div className="vc-ikbar" aria-hidden="true">
+                  <span
+                    className="vc-ikbar-fill"
+                    data-status={unit.status}
+                    style={{ width: `${ikPct}%` }}
+                  />
+                </div>
+
+                <div className="vc-foot">
+                  <span>{formatHapticLabel(unit.hapticMode)}</span>
+                  <span className="mono">{formatTimeShort(unit.timestamp)}</span>
                 </div>
               </button>
             );
           })}
         </div>
       )}
-    </aside>
+    </section>
   );
 }

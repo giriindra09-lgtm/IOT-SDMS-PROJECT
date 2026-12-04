@@ -16,13 +16,13 @@ interface FleetMapProps {
 function getMarkerColor(status: FatigueStatus): string {
   switch (status) {
     case 'KRITIS':
-      return '#b91c1c';
+      return '#b93f27';
     case 'WASPADA':
-      return '#b45309';
+      return '#a08c5a';
     case 'DATA_TIDAK_VALID':
-      return '#4a4e54';
+      return '#55534b';
     default:
-      return '#11613b';
+      return '#0a4a5a';
   }
 }
 
@@ -106,7 +106,7 @@ export function FleetMap({
     if (trail.length > 1) {
       if (!polylineRef.current) {
         polylineRef.current = L.polyline(trail, {
-          color: '#0b4f8a',
+          color: '#0d7d8c',
           weight: 3,
           opacity: 0.78,
         }).addTo(map);

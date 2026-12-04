@@ -11,6 +11,7 @@ interface VehicleFocusProps {
   onToggleSimPause: () => void;
   onInjectSimScenario: (vehicleId: string, state: SimulationTargetState) => void;
   onOpenTrends: () => void;
+  showMap?: boolean;
 }
 
 function formatDelta(current: number | null, base: number, unit: string): string {
@@ -38,6 +39,7 @@ export function VehicleFocus({
   onToggleSimPause,
   onInjectSimScenario,
   onOpenTrends,
+  showMap = true,
 }: VehicleFocusProps) {
   const trail: [number, number][] = history
     .filter((item) => item.lat !== null && item.lng !== null)
@@ -55,7 +57,6 @@ export function VehicleFocus({
             <h2 className="panel-title" style={{ fontSize: '1.15rem' }}>
               <span className="mono">{packet.vehicleId}</span> ({packet.driverName})
             </h2>
-            {packet.isSimulated && <span className="sim-tag">SIMULASI</span>}
             <StatusBadge status={packet.status} />
           </div>
 
@@ -71,7 +72,7 @@ export function VehicleFocus({
 
         <div className="focus-status-strip">
           <span className="meta-chip">
-            Pelat: <strong className="mono">{packet.plateNumber}</strong>
+            Pelat: <strong className="mono">{packet.plateNumber.replace(' (Simulasi)', '')}</strong>
           </span>
           <span className="meta-chip">
             Haptik: <strong>{formatHapticLabel(packet.hapticMode)}</strong>
@@ -132,16 +133,18 @@ export function VehicleFocus({
         )}
       </section>
 
-      <div className="telemetry-pair">
-        <FleetMap
-          vehicleId={packet.vehicleId}
-          driverName={packet.driverName}
-          status={packet.status}
-          lat={packet.lat}
-          lng={packet.lng}
-          speedKmh={packet.speedKmh}
-          trail={trail}
-        />
+      <div className={showMap ? 'telemetry-pair' : 'telemetry-pair single'}>
+        {showMap && (
+          <FleetMap
+            vehicleId={packet.vehicleId}
+            driverName={packet.driverName}
+            status={packet.status}
+            lat={packet.lat}
+            lng={packet.lng}
+            speedKmh={packet.speedKmh}
+            trail={trail}
+          />
+        )}
 
         <section className="panel instrument-panel" aria-label="Pembacaan instrumen fisiologis">
           <div className="panel-header">

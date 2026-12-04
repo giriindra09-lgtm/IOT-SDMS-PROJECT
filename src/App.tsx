@@ -3,6 +3,7 @@ import { AlarmLogView } from './components/AlarmLogView';
 import { ConnectionView } from './components/ConnectionView';
 import { CriticalBanner } from './components/CriticalBanner';
 import { FleetList, type FleetFilter } from './components/FleetList';
+import { FleetMap } from './components/FleetMap';
 import { HistoryView } from './components/HistoryView';
 import { TopBar } from './components/TopBar';
 import { TrendsView } from './components/TrendsView';
@@ -87,6 +88,7 @@ export function App() {
   const [simPaused, setSimPaused] = useState(false);
 
   const [fleetFilter, setFleetFilter] = useState<FleetFilter>('ALL');
+  const [livePage, setLivePage] = useState<1 | 2>(1);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [externalAlarmModalTarget, setExternalAlarmModalTarget] = useState<AlarmEvent | null>(null);
 
@@ -211,6 +213,12 @@ export function App() {
     selectedVehicleId && activeVehiclesMap[selectedVehicleId]
       ? activeVehiclesMap[selectedVehicleId]
       : vehicleList[0] ?? null;
+
+  const selectedTrail: [number, number][] = selectedPacket
+    ? (activeHistoryMap[selectedPacket.vehicleId] ?? [selectedPacket])
+        .filter((item) => item.lat !== null && item.lng !== null)
+        .map((item) => [item.lat as number, item.lng as number])
+    : [];
 
   const criticalOpenAlarms = useMemo(
     () => activeAlarms.filter((a) => !a.acknowledged && a.severity === 'KRITIS'),
@@ -339,12 +347,14 @@ export function App() {
         onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
       />
 
+      <div className="content-column">
       <main id="main-content" tabIndex={-1} className="main-content">
         <CriticalBanner
           criticalAlarms={criticalOpenAlarms}
           onFocusVehicle={(vehicleId) => {
             setSelectedVehicleId(vehicleId);
             setActiveTab('live');
+            setLivePage(1);
           }}
           onOpenAlarmModal={(alarm) => {
             setExternalAlarmModalTarget(alarm);
@@ -390,27 +400,92 @@ export function App() {
                 </div>
               </section>
             ) : (
-              <div className="dispatch-layout">
-                <FleetList
-                  vehicles={vehicleList}
-                  selectedVehicleId={selectedPacket?.vehicleId ?? null}
-                  filter={fleetFilter}
-                  onFilterChange={setFleetFilter}
-                  onSelectVehicle={setSelectedVehicleId}
-                />
+              <>
+                <div className="subtab-row" role="group" aria-label="Halaman pemantauan">
+                  <button
+                    type="button"
+                    className="filter-btn"
+                    aria-pressed={livePage === 1}
+                    onClick={() => setLivePage(1)}
+                  >
+                    Ringkasan &amp; Peta
+                  </button>
+                  <button
+                    type="button"
+                    className="filter-btn"
+                    aria-pressed={livePage === 2}
+                    onClick={() => setLivePage(2)}
+                  >
+                    Detail Instrumen
+                  </button>
+                </div>
 
-                {selectedPacket && (
-                  <VehicleFocus
-                    packet={selectedPacket}
-                    history={activeHistoryMap[selectedPacket.vehicleId] ?? [selectedPacket]}
-                    operatingMode={operatingMode}
-                    simPaused={simPaused}
-                    onToggleSimPause={() => setSimPaused((prev) => !prev)}
-                    onInjectSimScenario={handleInjectScenario}
-                    onOpenTrends={() => setActiveTab('trends')}
-                  />
+                {livePage === 1 ? (
+                  <div className="live-stack fill">
+                    <section className="stat-strip" aria-label="Ringkasan armada">
+                      <div className="stat-card">
+                        <span className="stat-num">{vehicleList.length}</span>
+                        <span className="stat-lab">Unit Aktif</span>
+                      </div>
+                      <div className="stat-card">
+                        <span className="stat-num">
+                          {vehicleList.filter((v) => v.status === 'NORMAL').length}
+                        </span>
+                        <span className="stat-lab">Normal</span>
+                      </div>
+                      <div className="stat-card">
+                        <span className="stat-num">
+                          {vehicleList.filter((v) => v.status === 'WASPADA').length}
+                        </span>
+                        <span className="stat-lab">Waspada</span>
+                      </div>
+                      <div className="stat-card" data-status="KRITIS">
+                        <span className="stat-num">
+                          {vehicleList.filter((v) => v.status === 'KRITIS').length}
+                        </span>
+                        <span className="stat-lab">Kritis</span>
+                      </div>
+                    </section>
+
+                    <FleetList
+                      vehicles={vehicleList}
+                      selectedVehicleId={selectedPacket?.vehicleId ?? null}
+                      filter={fleetFilter}
+                      onFilterChange={setFleetFilter}
+                      onSelectVehicle={setSelectedVehicleId}
+                    />
+
+                    {selectedPacket && (
+                      <div className="live-map-wrap">
+                        <FleetMap
+                          vehicleId={selectedPacket.vehicleId}
+                          driverName={selectedPacket.driverName}
+                          status={selectedPacket.status}
+                          lat={selectedPacket.lat}
+                          lng={selectedPacket.lng}
+                          speedKmh={selectedPacket.speedKmh}
+                          trail={selectedTrail}
+                        />
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="live-stack">
+                    {selectedPacket && (
+                      <VehicleFocus
+                        packet={selectedPacket}
+                        history={activeHistoryMap[selectedPacket.vehicleId] ?? [selectedPacket]}
+                        operatingMode={operatingMode}
+                        simPaused={simPaused}
+                        onToggleSimPause={() => setSimPaused((prev) => !prev)}
+                        onInjectSimScenario={handleInjectScenario}
+                        onOpenTrends={() => setActiveTab('trends')}
+                        showMap={false}
+                      />
+                    )}
+                  </div>
                 )}
-              </div>
+              </>
             )}
           </div>
         )}
@@ -468,6 +543,7 @@ export function App() {
           <span className="mono">Broker: EMQX Cloud WSS | Persistensi: PHP + MySQL cPanel</span>
         </div>
       </footer>
+      </div>
     </div>
   );
 }
