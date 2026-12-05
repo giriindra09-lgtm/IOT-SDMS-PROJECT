@@ -102,7 +102,7 @@ export function FleetList({
                 onClick={() => onSelectVehicle(unit.vehicleId)}
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                whileTap={{ scale: 0.97 }}
+                whileTap={{ scaleX: 0.98, scaleY: 0.94 }}
                 whileHover={{ y: -2 }}
                 transition={{
                   type: 'spring',

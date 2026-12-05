@@ -191,7 +191,15 @@ export function NotificationCenter({ alarms, onFocusVehicle, onOpenLog }: Notifi
       >
         <BellIcon size={19} />
         {unacknowledgedCount > 0 && (
-          <span className="notif-badge">{unacknowledgedCount > 99 ? '99+' : unacknowledgedCount}</span>
+          <motion.span
+            key={unacknowledgedCount}
+            className="notif-badge"
+            initial={{ scale: 0.4 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 16 }}
+          >
+            {unacknowledgedCount > 99 ? '99+' : unacknowledgedCount}
+          </motion.span>
         )}
       </button>
 
