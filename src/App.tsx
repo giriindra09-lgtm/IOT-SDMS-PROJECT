@@ -94,6 +94,18 @@ export function App() {
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [externalAlarmModalTarget, setExternalAlarmModalTarget] = useState<AlarmEvent | null>(null);
 
+  const [phoneGpsActive, setPhoneGpsActive] = useState(false);
+  const [phoneGpsVehicleId, setPhoneGpsVehicleId] = useState('TRK-01');
+  const [phoneGpsCoords, setPhoneGpsCoords] = useState<{
+    lat: number;
+    lng: number;
+    speedKmh: number;
+    updatedAt: string;
+  } | null>(null);
+  const [phoneGpsError, setPhoneGpsError] = useState<string | null>(null);
+  const lastPhoneGpsRef = useRef<{ lat: number; lng: number; speedKmh: number } | null>(null);
+  const lastPhoneGpsPubMsRef = useRef<number>(0);
+
   const mqttServiceRef = useRef<SdmsMqttService | null>(null);
   const simulatorRef = useRef<FleetSimulator | null>(null);
 
@@ -192,6 +204,74 @@ export function App() {
       window.clearInterval(timer);
     };
   }, [operatingMode, simPaused]);
+
+  // Alirkan titik GPS browser HP ke Gateway ESP32 melalui topik MQTT sdms/{vehicle_id}/gps.
+  useEffect(() => {
+    if (!phoneGpsActive) {
+      return;
+    }
+
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+      setPhoneGpsError('Browser ini tidak mendukung Geolocation.');
+      setPhoneGpsActive(false);
+      return;
+    }
+
+    setPhoneGpsError(null);
+    const prefix = mqttConfig.topicPrefix.trim() || 'sdms';
+    const targetVehicle = phoneGpsVehicleId.trim() || 'TRK-01';
+    const topic = `${prefix}/${targetVehicle}/gps`;
+
+    const publishCoords = (lat: number, lng: number, speedKmh: number) => {
+      const payload = JSON.stringify({
+        lat: Number(lat.toFixed(6)),
+        lng: Number(lng.toFixed(6)),
+        speed_kmh: Number(speedKmh.toFixed(1)),
+      });
+      mqttServiceRef.current?.publish(topic, payload, 0);
+      lastPhoneGpsRef.current = { lat, lng, speedKmh };
+      lastPhoneGpsPubMsRef.current = Date.now();
+      setPhoneGpsCoords({
+        lat,
+        lng,
+        speedKmh,
+        updatedAt: new Date().toLocaleTimeString('id-ID'),
+      });
+    };
+
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const now = Date.now();
+        if (now - lastPhoneGpsPubMsRef.current < 2500) return;
+        const speedMs = pos.coords.speed;
+        const speedKmh =
+          typeof speedMs === 'number' && Number.isFinite(speedMs) && speedMs >= 0
+            ? speedMs * 3.6
+            : 0;
+        publishCoords(pos.coords.latitude, pos.coords.longitude, speedKmh);
+      },
+      (err) => {
+        const hint =
+          window.location.protocol !== 'https:' && window.location.hostname !== 'localhost'
+            ? ' Browser mewajibkan HTTPS untuk membaca GPS HP.'
+            : '';
+        setPhoneGpsError(`Gagal membaca GPS: ${err.message}.${hint}`);
+      },
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+    );
+
+    const heartbeat = window.setInterval(() => {
+      const last = lastPhoneGpsRef.current;
+      if (last) {
+        publishCoords(last.lat, last.lng, last.speedKmh);
+      }
+    }, 15000);
+
+    return () => {
+      navigator.geolocation.clearWatch(watchId);
+      window.clearInterval(heartbeat);
+    };
+  }, [phoneGpsActive, phoneGpsVehicleId, mqttConfig.topicPrefix]);
 
   const activeVehiclesMap = operatingMode === 'simulation' ? simVehicles : liveVehicles;
   const activeHistoryMap = operatingMode === 'simulation' ? simHistory : liveHistory;
@@ -576,6 +656,12 @@ export function App() {
               onUpdateApiBaseUrl={setApiBaseUrl}
               rawLogs={rawLogs}
               onClearLogs={() => setRawLogs([])}
+              phoneGpsActive={phoneGpsActive}
+              phoneGpsVehicleId={phoneGpsVehicleId}
+              phoneGpsCoords={phoneGpsCoords}
+              phoneGpsError={phoneGpsError}
+              onTogglePhoneGps={() => setPhoneGpsActive((prev) => !prev)}
+              onChangePhoneGpsVehicleId={setPhoneGpsVehicleId}
             />
           </motion.div>
         )}

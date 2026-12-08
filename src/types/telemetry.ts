@@ -2,11 +2,48 @@ export type FatigueStatus = 'NORMAL' | 'WASPADA' | 'KRITIS' | 'DATA_TIDAK_VALID'
 
 export type HapticMode = 'MATI' | 'GETAR_LEMBUT' | 'GETAR_KUAT';
 
-export type ViewTab = 'live' | 'trends' | 'history' | 'alarms' | 'connection';
+export type ViewTab = 'live' | 'trends' | 'history' | 'alarms' | 'connection' | 'settings';
 
 export type OperatingMode = 'live' | 'simulation';
 
 export type ThemeMode = 'light' | 'dark';
+
+export interface VehicleProfileOverride {
+  vehicleId: string;
+  driverName: string;
+  plateNumber: string;
+  deviceId: string;
+}
+
+export interface UserSettings {
+  dashboardTitle: string;
+  organizationName: string;
+  defaultOperatorName: string;
+  historyPageSize: number;
+  alarmPageSize: number;
+  simIntervalMs: number;
+  t1Threshold: number;
+  t2Threshold: number;
+  spo2CriticalPct: number;
+  sqiMinPct: number;
+  enableSoundAlert: boolean;
+  vehicleProfiles: VehicleProfileOverride[];
+}
+
+export const DEFAULT_USER_SETTINGS: UserSettings = {
+  dashboardTitle: 'SDMS Armada',
+  organizationName: 'Smart Driver Monitoring System',
+  defaultOperatorName: '',
+  historyPageSize: 6,
+  alarmPageSize: 5,
+  simIntervalMs: 3000,
+  t1Threshold: 0.45,
+  t2Threshold: 0.75,
+  spo2CriticalPct: 92.0,
+  sqiMinPct: 50,
+  enableSoundAlert: false,
+  vehicleProfiles: [],
+};
 
 export interface DriverBaseline {
   hrBpm: number;

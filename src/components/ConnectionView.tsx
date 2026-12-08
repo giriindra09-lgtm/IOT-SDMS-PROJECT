@@ -7,6 +7,13 @@ import type {
   RawMqttMessageLog,
 } from '../types/telemetry';
 
+interface PhoneGpsSnapshot {
+  lat: number;
+  lng: number;
+  speedKmh: number;
+  updatedAt: string;
+}
+
 interface ConnectionViewProps {
   mqttConfig: MqttConnectionConfig;
   mqttStatus: MqttConnectionStatus;
@@ -17,6 +24,12 @@ interface ConnectionViewProps {
   onUpdateApiBaseUrl: (url: string) => void;
   rawLogs: RawMqttMessageLog[];
   onClearLogs: () => void;
+  phoneGpsActive: boolean;
+  phoneGpsVehicleId: string;
+  phoneGpsCoords: PhoneGpsSnapshot | null;
+  phoneGpsError: string | null;
+  onTogglePhoneGps: () => void;
+  onChangePhoneGpsVehicleId: (id: string) => void;
 }
 
 const PAYLOAD_CONTRACT_SAMPLE = `{
@@ -53,6 +66,12 @@ export function ConnectionView({
   onUpdateApiBaseUrl,
   rawLogs,
   onClearLogs,
+  phoneGpsActive,
+  phoneGpsVehicleId,
+  phoneGpsCoords,
+  phoneGpsError,
+  onTogglePhoneGps,
+  onChangePhoneGpsVehicleId,
 }: ConnectionViewProps) {
   const [url, setUrl] = useState(mqttConfig.url);
   const [username, setUsername] = useState(mqttConfig.username);
@@ -250,7 +269,8 @@ export function ConnectionView({
           </form>
         </section>
 
-        <section className="panel" aria-labelledby="api-test-heading">
+        <div className="focus-stack" style={{ gap: '0.85rem', minHeight: 0, overflowY: 'auto' }}>
+          <section className="panel" aria-labelledby="api-test-heading">
           <div className="panel-header">
             <h2 id="api-test-heading" className="panel-title">
               2. Backend PHP + MySQL cPanel
@@ -307,6 +327,76 @@ export function ConnectionView({
             )}
           </div>
         </section>
+
+          <section className="panel" aria-labelledby="phone-gps-heading">
+          <div className="panel-header">
+            <h2 id="phone-gps-heading" className="panel-title">
+              3. GPS HP Live -&gt; Gateway ESP32 (via EMQX MQTT)
+            </h2>
+            <span className="meta-chip mono">
+              {phoneGpsActive ? 'Mengirim GPS' : 'Nonaktif'}
+            </span>
+          </div>
+
+          <div className="focus-stack" style={{ gap: '0.85rem' }}>
+            <p className="muted-text" style={{ margin: 0 }}>
+              Buka halaman web ini dari browser HP (HTTPS) untuk mengirim titik GPS HP langsung ke
+              ESP32 Gateway pada topik{' '}
+              <span className="mono">
+                {(mqttConfig.topicPrefix.trim() || 'sdms')}/{phoneGpsVehicleId.trim() || 'TRK-01'}/gps
+              </span>
+              .
+            </p>
+
+            <div className="form-grid" style={{ alignItems: 'end' }}>
+              <div className="field">
+                <label htmlFor="phone-gps-vehicle">Vehicle ID Gateway</label>
+                <input
+                  id="phone-gps-vehicle"
+                  type="text"
+                  className="input mono"
+                  value={phoneGpsVehicleId}
+                  disabled={phoneGpsActive}
+                  onChange={(e) => onChangePhoneGpsVehicleId(e.target.value)}
+                />
+              </div>
+
+              <div className="state-box-actions">
+                <button
+                  type="button"
+                  className={`btn ${phoneGpsActive ? '' : 'btn-primary'}`}
+                  disabled={mqttStatus !== 'connected' && !phoneGpsActive}
+                  onClick={onTogglePhoneGps}
+                >
+                  {phoneGpsActive ? 'Hentikan GPS HP' : 'Aktifkan GPS HP (Live)'}
+                </button>
+              </div>
+            </div>
+
+            {mqttStatus !== 'connected' && !phoneGpsActive && (
+              <p className="muted-text" style={{ margin: 0 }}>
+                Hubungkan MQTT ke EMQX Cloud terlebih dahulu agar GPS HP dapat dikirim ke Gateway.
+              </p>
+            )}
+
+            {phoneGpsCoords && (
+              <div className="state-box" style={{ padding: '0.85rem' }} role="status">
+                <strong>Koordinat Terakhir Terkirim ({phoneGpsCoords.updatedAt})</strong>
+                <div className="mono muted-text">
+                  lat={phoneGpsCoords.lat.toFixed(6)}, lng={phoneGpsCoords.lng.toFixed(6)}, speed=
+                  {phoneGpsCoords.speedKmh.toFixed(1)} km/j
+                </div>
+              </div>
+            )}
+
+            {phoneGpsError && (
+              <div className="state-box" data-kind="error" role="alert" style={{ padding: '0.85rem' }}>
+                <strong>GPS HP bermasalah:</strong> {phoneGpsError}
+              </div>
+            )}
+          </div>
+          </section>
+        </div>
       </div>
       )}
 

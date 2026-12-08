@@ -240,6 +240,14 @@ export class SdmsMqttService {
     });
   }
 
+  publish(topic: string, payload: string, qos: 0 | 1 = 0): boolean {
+    if (!this.client || !this.client.connected) {
+      return false;
+    }
+    this.client.publish(topic, payload, { qos });
+    return true;
+  }
+
   disconnect(): void {
     if (this.client) {
       const active = this.client;

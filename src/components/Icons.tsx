@@ -138,6 +138,17 @@ export function NavLinkIcon({ size = 18 }: IconProps) {
   );
 }
 
+export function NavSettingsIcon({ size = 18 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M3 5.5H17M3 10H17M3 14.5H17" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" />
+      <rect x="5.5" y="3.8" width="3.4" height="3.4" fill="var(--bg-surface, #ffffff)" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="11.5" y="8.3" width="3.4" height="3.4" fill="var(--bg-surface, #ffffff)" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="7" y="12.8" width="3.4" height="3.4" fill="var(--bg-surface, #ffffff)" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
 export function ThemeIcon({ isDark, size = 16 }: { isDark: boolean; size?: number }) {
   if (isDark) {
     return (
